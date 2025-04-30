@@ -1,0 +1,6 @@
+services:
+  sdgroup02:
+    image: sdgroup02
+    build:
+      context: .
+    
