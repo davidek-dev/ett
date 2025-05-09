@@ -3,4 +3,16 @@ services:
     image: sdgroup02
     build:
       context: .
-    
+    volumes:
+      - reports:/app/data
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - reports:/usr/share/nginx/html/:ro  
+      - ./index.html:/usr/share/nginx/html/index.html:ro  
+
+volumes:
+  reports:
+

@@ -1,27 +1,44 @@
-# https://aka.ms/vscode-docker-python
-FROM python:alpine
-
-# prevent .pyc files in container
-ENV PYTHONDONTWRITEBYTECODE=1
-# Turns off buffering for easier container logging
-ENV PYTHONUNBUFFERED=1
+FROM python:3.12-slim
 
 WORKDIR /app
 
-# Creates a non-root user with an explicit UID
-RUN adduser -u 5678 --disabled-password --gecos "" appuser 
+# Alle notwendigen Build-Abhängigkeiten installieren
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gcc \
+    g++ \
+    python3-dev \
+    cmake \
+    unzip \
+    # Für wordcloud und phik
+    libfreetype-dev \
+    libpng-dev \
+    pkg-config \
+    libblas-dev \
+    liblapack-dev \
+    gfortran \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy workspace
+# Umgebungsvariablen setzen
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MPLCONFIGDIR=/app/data/matplotlib_cache
+
+# setuptools explizit installieren
+RUN pip install --no-cache-dir setuptools wheel
+
+# Python-Anforderungen direkt installieren
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Dateien kopieren und extrahieren
 COPY BremHH_FlexRott.zip .
 RUN unzip BremHH_FlexRott.zip && rm BremHH_FlexRott.zip
 
-COPY requirements.txt .
+COPY main.py .
 
-RUN chown -R appuser /app
-USER appuser
+# Datenverzeichnis mit vollen Berechtigungen erstellen
+RUN mkdir -p /app/data && chmod 777 /app/data 
 
-RUN python -m pip install -r requirements.txt
-COPY --chown=appuser main.py .
-
-# During debugging, this entry point will be overridden. For more information, please refer to https://aka.ms/vscode-docker-python-debug
-CMD ["python", "main.py"]
+# Container am Leben halten nach Ausführung des Scripts
+CMD python main.py && echo "Script ausgeführt, Container bleibt aktiv..." && tail -f /dev/null
