@@ -1,19 +1,22 @@
 {
     "configurations": [
         {
-            "name": "Containers: Python - General",
-            "type": "docker",
-            "request": "launch",
-            "preLaunchTask": "docker-run: debug",
-            "python": {
-                "pathMappings": [
-                    {
-                        "localRoot": "${workspaceFolder}",
-                        "remoteRoot": "/app"
-                    }
-                ],
-                "projectType": "general"
-            }
+            "name": "Python attach to Container",
+            "type": "debugpy",
+            "request": "attach",
+            "preLaunchTask": "Wait for Container",
+            "postDebugTask": "docker-compose: down",
+            "connect": {
+                "host": "localhost",
+                "port": 5678,
+                "timeout": 30
+            },
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}",
+                    "remoteRoot": "/app"
+                }
+            ],
         }
     ]
 }

@@ -2,24 +2,34 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"type": "docker-build",
-			"label": "docker-build",
-			"platform": "python",
-			"dockerBuild": {
-				"tag": "sdgroup02:latest",
-				"dockerfile": "${workspaceFolder}/Dockerfile",
-				"context": "${workspaceFolder}",
-				"pull": true
+			"label": "Wait for Container",
+			"type": "shell",
+			"dependsOn": "docker-compose: up",
+			"command": "sleep 2",
+		},
+		{
+			"type": "docker-compose",
+			"label": "docker-compose: up",
+			"dockerCompose": {
+				"up": {
+					"detached": true,
+					"build": true,
+				},
+				"files": [
+					"${workspaceFolder}/compose.yaml"
+				]
 			}
 		},
 		{
-			"type": "docker-run",
-			"label": "docker-run: debug",
-			"dependsOn": [
-				"docker-build"
-			],
-			"python": {
-				"file": "main.py"
+			"type": "docker-compose",
+			"label": "docker-compose: down",
+			"dockerCompose": {
+				"down": {
+					"removeVolumes": false,
+				},
+				"files": [
+					"${workspaceFolder}/compose.yaml"
+				]
 			}
 		}
 	]
