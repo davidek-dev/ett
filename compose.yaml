@@ -5,6 +5,8 @@ services:
       context: .
     volumes:
       - reports:/app/data
+      - ./tests:/app/tests 
+      - ./utils:/app/utils  
 
   nginx:
     image: nginx:alpine
