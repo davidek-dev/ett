@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vessel Reports</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+        }
+        .report-link {
+            display: block;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-left: 5px solid #3498db;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .report-link.cleaned {
+            background-color: #f0fff0;
+            border-left: 5px solid #2ecc71;
+        }
+        .report-link.compare {
+            background-color: #fff0f5;
+            border-left: 5px solid #9b59b6;
+        }
+        .report-link:hover {
+            transform: translateX(5px);
+        }
+        .report-description {
+            margin-top: -15px;
+            margin-bottom: 25px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Vessel Analysis Reports</h1>
+    <p>Willkommen bei den Analyseergebnissen der Schiffsdaten.</p>
+    
+    <h2>Bremerhaven - Hamburg</h2>
+    <a href="Bremerhaven_Hamburg_comparison.html" class="report-link compare">
+        Vorher-Nachher Vergleich (Sweetviz)
+    </a>
+    <p class="report-description">Interaktiver Vergleich zwischen Originaldaten und bereinigten Daten</p>
+    
+    <a href="Bremerhaven_Hamburg_original.html" class="report-link">
+        Originaldaten
+    </a>
+    <p class="report-description">Rohdaten vor der Bereinigung und Analyse</p>
+    
+    <a href="Bremerhaven_Hamburg_cleaned.html" class="report-link cleaned">
+        Bereinigte Daten
+    </a>
+    <p class="report-description">Daten nach Bereinigung (Duplikate und Anomalien entfernt)</p>
+    
+    <h2>Felixstowe - Rotterdam</h2>
+    <a href="Felixstowe_Rotterdam_comparison.html" class="report-link compare">
+        Vorher-Nachher Vergleich (Sweetviz)
+    </a>
+    <p class="report-description">Interaktiver Vergleich zwischen Originaldaten und bereinigten Daten</p>
+    
+    <a href="Felixstowe_Rotterdam_original.html" class="report-link">
+        Originaldaten
+    </a>
+    <p class="report-description">Rohdaten vor der Bereinigung und Analyse</p>
+    
+    <a href="Felixstowe_Rotterdam_cleaned.html" class="report-link cleaned">
+        Bereinigte Daten
+    </a>
+    <p class="report-description">Daten nach Bereinigung (Duplikate und Anomalien entfernt)</p>
+</body>
+</html>
