@@ -3,6 +3,8 @@ services:
     image: sdgroup02
     build:
       context: .
+    ports:
+      - 5678:5678
     volumes:
       - reports:/app/data
       - ./tests:/app/tests 

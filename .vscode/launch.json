@@ -5,7 +5,7 @@
             "type": "debugpy",
             "request": "attach",
             "preLaunchTask": "Wait for Container",
-            "postDebugTask": "docker-compose: down",
+            //"postDebugTask": "docker-compose: down",
             "connect": {
                 "host": "localhost",
                 "port": 5678,

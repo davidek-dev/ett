@@ -1,46 +1,51 @@
+# build stage
+FROM python:3.12-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*  # Korrekter Pfad
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip wheel --no-deps --wheel-dir /whl setuptools
+RUN pip wheel --no-deps --wheel-dir /whl -r requirements.txt
+
+# final stage, (smaller image)
 FROM python:3.12-slim
 
 WORKDIR /app
 
-# Alle notwendigen Build-Abhängigkeiten installieren
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    gcc \
-    g++ \
-    python3-dev \
-    cmake \
-    unzip \
-    # Für wordcloud und phik
-    libfreetype-dev \
-    libpng-dev \
-    pkg-config \
-    libblas-dev \
-    liblapack-dev \
-    gfortran \
-    && rm -rf /var/lib/apt/lists/*
-
-# Umgebungsvariablen setzen
+# Disable output buffering & bytecode generation
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/app/data/matplotlib_cache
 
-# setuptools explizit installieren
-RUN pip install --no-cache-dir setuptools wheel
+# Installiere benötigte Systemabhängigkeiten
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    unzip \
+    build-essential \
+    python3-dev \
+    libfreetype6-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# Python-Anforderungen direkt installieren
+# Verzeichnisstruktur erstellen
+RUN mkdir -p /app/data /app/utils /app/tests \
+    && chmod -R 777 /app/data
+
+# Installiere Python-Pakete
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir setuptools \
+    && pip install --no-cache-dir -r requirements.txt
 
-# Dateien kopieren und extrahieren
+# Daten kopieren und entpacken
 COPY BremHH_FlexRott.zip .
 RUN unzip BremHH_FlexRott.zip && rm BremHH_FlexRott.zip
 
-COPY *.py .
-COPY utils/*.py ./utils/
-COPY tests/*.py ./tests/
+# Python-Code kopieren
+COPY main.py .
+# Verzeichnisse werden über Volumes eingebunden
 
-# Datenverzeichnis mit vollen Berechtigungen erstellen
-RUN mkdir -p /app/data && chmod 777 /app/data 
-
-# Container am Leben halten nach Ausführung des Scripts
+# Container aktiv halten
 CMD python main.py && echo "Script ausgeführt, Container bleibt aktiv..." && tail -f /dev/null
