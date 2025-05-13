@@ -1,0 +1,67 @@
+import numpy as np
+
+if not hasattr(np, 'VisibleDeprecationWarning'):
+    np.VisibleDeprecationWarning = DeprecationWarning
+
+import debugpy
+# debugpy.listen(("0.0.0.0", 5678))
+# print("Waiting for debugger to attach...")
+# debugpy.wait_for_client()
+import pandas as pd
+from ydata_profiling import ProfileReport
+import sweetviz as sv
+import os
+import sys
+from utils.dataclean import process_vessel_data 
+
+def create_profiling_report(df, html_path, title):
+    """Erstellt einen Profiling-Bericht für den übergebenen DataFrame"""
+    profile = ProfileReport(df, title=title, explorative=True)
+    profile.to_file(html_path)
+
+def create_sweetviz_report(df_original, df_cleaned, html_path, title=None):
+    """Erstellt einen vergleichenden Sweetviz-Bericht für Original- und bereinigte Daten"""
+    report = sv.compare([df_original, "Original"], [df_cleaned, "Bereinigt"])
+    
+    report.show_html(html_path, layout='vertical')
+    print(f"Sweetviz-Vergleichsbericht erstellt: {html_path}")
+
+sets = ['Bremerhaven_Hamburg', 'Felixstowe_Rotterdam']
+
+if __name__ == "__main__":
+    force_rebuild = "--force" in sys.argv
+    
+    for dataset in sets: 
+        csv_path = f"./{dataset}.csv"
+
+        print(f"Verarbeite Datensatz: {dataset}")
+        original_df = pd.read_csv(csv_path)
+        print(f"Originaldaten geladen: {len(original_df)} Einträge")
+        
+        clean_df = process_vessel_data(csv_path)
+        print(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
+
+        sweetviz_path = f"data/{dataset}_comparison.html"  
+
+        if not os.path.exists(sweetviz_path) or force_rebuild:
+            print(f"Erstelle Sweetviz-Vergleichsbericht für {dataset}...")
+            common_columns = list(set(original_df.columns) & set(clean_df.columns))
+            create_sweetviz_report(
+                original_df[common_columns], 
+                clean_df, 
+                sweetviz_path, 
+                f"Vergleich Original vs. Bereinigt: {dataset}" 
+            )
+        else:
+            print(f"Sweetviz-Bericht für {dataset} existiert bereits. Übersprungen.")
+
+        if "--all-reports" in sys.argv:
+            original_html_path = f"data/{dataset}_original.html"
+            cleaned_html_path = f"data/{dataset}_cleaned.html"
+            
+            if not os.path.exists(original_html_path) or force_rebuild:
+                create_profiling_report(original_df, original_html_path, f"Original Data: {dataset}")
+            
+            if not os.path.exists(cleaned_html_path) or force_rebuild:
+                create_profiling_report(clean_df, cleaned_html_path, f"Cleaned Data: {dataset}")
+

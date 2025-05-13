@@ -1,0 +1,22 @@
+services:
+  sdgroup02:
+    image: sdgroup02
+    build:
+      context: .
+    ports:
+      - 5678:5678
+    volumes:
+      - reports:/app/data
+      - ./tests:/app/tests 
+      - ./utils:/app/utils  
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - reports:/usr/share/nginx/html/:ro  
+      - ./index.html:/usr/share/nginx/html/index.html:ro  
+
+volumes:
+  reports:

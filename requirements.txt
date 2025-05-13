@@ -1,0 +1,6 @@
+# Requirements to be installed in the container
+debugpy
+pandas
+ydata-profiling
+pytest
+sweetviz
