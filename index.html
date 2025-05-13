@@ -36,12 +36,12 @@
             background-color: #f0fff0;
             border-left: 5px solid #2ecc71;
         }
-        .report-link:hover {
-            background-color: #e3f2fd;
-            transform: translateX(5px);
+        .report-link.compare {
+            background-color: #fff0f5;
+            border-left: 5px solid #9b59b6;
         }
-        .report-link.cleaned:hover {
-            background-color: #e3fde3;
+        .report-link:hover {
+            transform: translateX(5px);
         }
         .report-description {
             margin-top: -15px;
@@ -53,9 +53,14 @@
 </head>
 <body>
     <h1>Vessel Analysis Reports</h1>
-    <p>Willkommen bei den Analyseergebnissen der Schiffsdaten. Wählen Sie einen Bericht:</p>
+    <p>Willkommen bei den Analyseergebnissen der Schiffsdaten.</p>
     
     <h2>Bremerhaven - Hamburg</h2>
+    <a href="Bremerhaven_Hamburg_comparison.html" class="report-link compare">
+        Vorher-Nachher Vergleich (Sweetviz)
+    </a>
+    <p class="report-description">Interaktiver Vergleich zwischen Originaldaten und bereinigten Daten</p>
+    
     <a href="Bremerhaven_Hamburg_original.html" class="report-link">
         Originaldaten
     </a>
@@ -64,9 +69,14 @@
     <a href="Bremerhaven_Hamburg_cleaned.html" class="report-link cleaned">
         Bereinigte Daten
     </a>
-    <p class="report-description">Daten nach Bereinigung (Entfernung von Duplikaten, Anomalien und ungültigen Werten)</p>
+    <p class="report-description">Daten nach Bereinigung (Duplikate und Anomalien entfernt)</p>
     
     <h2>Felixstowe - Rotterdam</h2>
+    <a href="Felixstowe_Rotterdam_comparison.html" class="report-link compare">
+        Vorher-Nachher Vergleich (Sweetviz)
+    </a>
+    <p class="report-description">Interaktiver Vergleich zwischen Originaldaten und bereinigten Daten</p>
+    
     <a href="Felixstowe_Rotterdam_original.html" class="report-link">
         Originaldaten
     </a>
@@ -75,6 +85,6 @@
     <a href="Felixstowe_Rotterdam_cleaned.html" class="report-link cleaned">
         Bereinigte Daten
     </a>
-    <p class="report-description">Daten nach Bereinigung (Entfernung von Duplikaten, Anomalien und ungültigen Werten)</p>
+    <p class="report-description">Daten nach Bereinigung (Duplikate und Anomalien entfernt)</p>
 </body>
 </html>

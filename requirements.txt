@@ -3,3 +3,4 @@ debugpy
 pandas
 ydata-profiling
 pytest
+sweetviz
