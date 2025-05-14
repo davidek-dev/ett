@@ -3,7 +3,7 @@ FROM python:3.12-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    && rm -rf /var/lib/apt/lists/*  # Korrekter Pfad
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -22,30 +22,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/app/data/matplotlib_cache
 
-# Installiere benötigte Systemabhängigkeiten
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    unzip \
-    build-essential \
-    python3-dev \
-    libfreetype6-dev \
+RUN apt-get update && apt-get install -y unzip g++ --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# Verzeichnisstruktur erstellen
-RUN mkdir -p /app/data /app/utils /app/tests \
-    && chmod -R 777 /app/data
+# Get build packages
+COPY --from=builder /whl /whl
 
-# Installiere Python-Pakete
-COPY requirements.txt .
-RUN pip install --no-cache-dir setuptools \
-    && pip install --no-cache-dir -r requirements.txt
+# Run as non-root user
+RUN adduser -u 5678 --disabled-password --gecos "" appuser \
+    && mkdir -p /app/data \
+    && chown -R appuser /app
 
-# Daten kopieren und entpacken
-COPY BremHH_FlexRott.zip .
-RUN unzip BremHH_FlexRott.zip && rm BremHH_FlexRott.zip
+RUN pip install --no-cache /whl/* && rm -rf /whl
 
-# Python-Code kopieren
-COPY main.py .
-# Verzeichnisse werden über Volumes eingebunden
+USER appuser
 
-# Container aktiv halten
+# Dateien kopieren und extrahieren
+COPY *.zip .
+RUN unzip felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip
+RUN unzip bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
+
+COPY --chown=appuser main.py .
+
+# Container am Leben halten nach Ausführung des Scripts
 CMD python main.py && echo "Script ausgeführt"

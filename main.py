@@ -8,6 +8,7 @@ if "--debug" in sys.argv:
     debugpy.wait_for_client()
 
 import numpy as np
+
 import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
@@ -31,7 +32,7 @@ def create_sweetviz_report(df_original, df_cleaned, html_path, title=None):
     report.show_html(html_path, layout='vertical')
     log.info(f"Sweetviz-Vergleichsbericht erstellt: {html_path}")
 
-sets = ['Bremerhaven_Hamburg', 'Felixstowe_Rotterdam']
+sets = ['bremerhaven_hamburg', 'felixstowe_rotterdam']
 
 if __name__ == "__main__":
     force_rebuild = "--force" in sys.argv
