@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from math import radians, sin, cos, sqrt, atan2
+from utils.log import log
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
     """
@@ -23,6 +24,8 @@ def clean_columns(df: pd.DataFrame, columns: list, clean_func):
     for col in columns:
         if col in df.columns:
             df[col] = df[col].apply(clean_func)
+        else:
+            raise KeyError(f"Cannnot apply {clean_func.__name__} to {col}: Column not found in DataFrame")
     return df
 
 def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = False) -> pd.DataFrame:
@@ -34,7 +37,13 @@ def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = Fals
     :param inplace: Wenn True, wird das Original-DataFrame geändert, sonst eine Kopie
     :return: DataFrame ohne die angegebenen Features
     """
-    valid_features = [feature for feature in features_to_drop if feature in df.columns]
+    valid_features = []
+    for feature in features_to_drop:
+        if feature in df.columns:
+            log.debug(f"Feature '{feature}' wird entfernt.")
+            valid_features.append(feature)
+        else:
+            raise KeyError(f"Feature '{feature}' nicht im DataFrame gefunden.")
     
     return df.drop(columns=valid_features, inplace=inplace)
 
@@ -52,7 +61,7 @@ def clean_vessel_data(df: pd.DataFrame) -> pd.DataFrame:
     ]
     
     df_clean = df.dropna(subset=required_columns)
-    print(f"Zeilen mit fehlenden Werten entfernt: {original_rows - len(df_clean)}")
+    log.info(f"Zeilen mit fehlenden Werten entfernt: {original_rows - len(df_clean)}")
     
     if 'TripID' in df_clean.columns:
         df_clean = remove_duplicates(df_clean, subset=['TripID'])
@@ -111,7 +120,7 @@ def remove_anomalies(df: pd.DataFrame) -> pd.DataFrame:
         df = df[(df['Draught'] >= 0) & (df['Draught'] <= 25)]  
     
     anomalies_removed = original_len - len(df)
-    print(f"Anomalien entfernt: {anomalies_removed} Einträge")
+    log.info(f"Anomalien entfernt: {anomalies_removed} Einträge")
     
     return df
 
@@ -119,24 +128,24 @@ def process_vessel_data(csv_path: str) -> pd.DataFrame:
     """
     Führt alle Datenverarbeitungsschritte durch
     """
-    print(f"Verarbeite Datei: {csv_path}")
+    log.info(f"Verarbeite Datei: {csv_path}")
     
     df = pd.read_csv(csv_path)
-    print(f"Originaldaten: {len(df)} Einträge")
+    log.info(f"Originaldaten: {len(df)} Einträge")
     
     df = clean_vessel_data(df)
-    print(f"Nach Bereinigung: {len(df)} Einträge")
+    log.info(f"Nach Bereinigung: {len(df)} Einträge")
     
     df = convert_data_types(df)
-    print(f"Datentypen konvertiert")
+    log.info(f"Datentypen konvertiert")
     
     df = remove_anomalies(df)
-    print(f"Finale Daten: {len(df)} Einträge")
+    log.info(f"Finale Daten: {len(df)} Einträge")
    
     columns_to_drop = ['ID', 'Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG']
     df = drop_features(df, columns_to_drop)
-    print(f"Unnötige Spalten entfernt")
+    log.info(f"Unnötige Spalten entfernt")
     
-    print(f"Finale Daten: {len(df)} Einträge")
+    log.info(f"Finale Daten: {len(df)} Einträge")
     
     return df

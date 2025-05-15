@@ -60,8 +60,8 @@ def test_drop_features(sample_df):
     assert 'SOG' not in result.columns
     assert 'MMSI' in result.columns
     
-    result = drop_features(sample_df, ['NonExistentColumn'])
-    assert len(result.columns) == len(sample_df.columns) 
+    with pytest.raises(KeyError):
+        result = drop_features(sample_df, ['NonExistentColumn'])
 
 def test_clean_vessel_data(sample_df):
     df_copy = sample_df.copy()

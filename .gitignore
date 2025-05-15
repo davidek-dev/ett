@@ -2,3 +2,4 @@
 .venv
 .out
 **/*cache*/
+.python-version

@@ -48,4 +48,4 @@ COPY main.py .
 # Verzeichnisse werden über Volumes eingebunden
 
 # Container aktiv halten
-CMD python main.py && echo "Script ausgeführt, Container bleibt aktiv..." && tail -f /dev/null
+CMD python main.py && echo "Script ausgeführt"
