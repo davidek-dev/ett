@@ -124,7 +124,7 @@ def remove_anomalies(df: pd.DataFrame) -> pd.DataFrame:
     
     return df
 
-def process_vessel_data(csv_path: str) -> pd.DataFrame:
+def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     """
     Führt alle Datenverarbeitungsschritte durch
     """
@@ -142,7 +142,6 @@ def process_vessel_data(csv_path: str) -> pd.DataFrame:
     df = remove_anomalies(df)
     log.info(f"Finale Daten: {len(df)} Einträge")
    
-    columns_to_drop = ['ID', 'Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG']
     df = drop_features(df, columns_to_drop)
     log.info(f"Unnötige Spalten entfernt")
     
