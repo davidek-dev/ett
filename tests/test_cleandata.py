@@ -103,7 +103,7 @@ def test_process_vessel_data(tmp_path, sample_df):
     temp_csv = tmp_path / "test_vessel_data.csv"
     sample_df.to_csv(temp_csv, index=False)
     
-    result = process_vessel_data(temp_csv)
+    result = process_vessel_data(temp_csv, columns_to_drop=['Name', 'Callsign'])
     assert len(result) < len(sample_df)
     assert 'Name' not in result.columns 
     assert 'Callsign' not in result.columns 
@@ -118,7 +118,11 @@ def test_process_vessel_data(tmp_path, sample_df):
         'MMSI': [123], 
         'StartLongitude': [1.0], 'StartLatitude': [1.0], 
         'EndLongitude': [2.0], 'EndLatitude': [2.0],
-        'TripID': [1]
+        'TripID': [1],
+        'Length': [100],
+        'Breadth': [20],
+        'Draught': [5],
+        'COG': [90]
     }), 0),
     
     # 2. SOG OK (sollte behalten werden)
@@ -129,13 +133,24 @@ def test_process_vessel_data(tmp_path, sample_df):
         'MMSI': [123], 
         'StartLongitude': [1.0], 'StartLatitude': [1.0], 
         'EndLongitude': [2.0], 'EndLatitude': [2.0],
-        'TripID': [1]
+        'TripID': [1],
+        'Length': [100],
+        'Breadth': [20],
+        'Draught': [5],
+        'COG': [90]
     }), 1),
     
     # 3. Fehlender Wert (bleibt unverändert)
-    (pd.DataFrame({'StartTime': [None], 'EndTime': ['2023-01-01'], 'MMSI': [123], 
-                  'StartLongitude': [1], 'StartLatitude': [1], 
-                  'EndLongitude': [2], 'EndLatitude': [2]}), 0),
+    (pd.DataFrame({
+        'StartTime': [None], 'EndTime': ['2023-01-01'], 'MMSI': [123], 
+        'StartLongitude': [1], 'StartLatitude': [1], 
+        'EndLongitude': [2], 'EndLatitude': [2],
+        'Length': [100],
+        'Breadth': [20],
+        'Draught': [5],
+        'COG': [90],
+        'SOG': [25.0]  # <--- Diese Zeile ergänzen!
+    }), 0),
 ])
 def test_data_filtering(test_input, expected, monkeypatch):
     def mock_read_csv(*args, **kwargs):
@@ -143,6 +158,6 @@ def test_data_filtering(test_input, expected, monkeypatch):
 
     monkeypatch.setattr(pd, 'read_csv', mock_read_csv)
     
-    result = process_vessel_data("dummy_path.csv")
+    result = process_vessel_data("dummy_path.csv", columns_to_drop=[])
     
     assert len(result) == expected

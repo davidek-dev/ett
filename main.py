@@ -40,7 +40,7 @@ if __name__ == "__main__":
         original_df = pd.read_csv(csv_path)
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
         
-        clean_df = process_vessel_data(csv_path)
+        clean_df = process_vessel_data(csv_path, columns_to_drop=['Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG'])
         log.info(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
 
         sweetviz_path = f"data/{dataset}_comparison.html"  
