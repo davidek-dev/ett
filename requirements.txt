@@ -5,3 +5,4 @@ pandas
 ydata-profiling
 pytest
 sweetviz
+scikit-learn
