@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from math import radians, sin, cos, sqrt, atan2
 from utils.log import log
+from sklearn.ensemble import IsolationForest
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
     """
@@ -97,32 +98,30 @@ def convert_data_types(df: pd.DataFrame) -> pd.DataFrame:
     
     return df
 
-def remove_anomalies(df: pd.DataFrame) -> pd.DataFrame:
+def remove_anomalies(df: pd.DataFrame, contamination: float = 0.01) -> pd.DataFrame:
     """
-    Entfernt Anomalien aus den Daten:
-    - Unrealistisch hohe Geschwindigkeiten
-    - Unplausible Schiffslängen
-    - Unplausible Schiffsbreiten
-    - Optional: Extremwerte bei der Reisezeit
+    Entfernt Anomalien aus den Daten
+    returns:
+    - df_clean: DataFrame ohne Anomalien
     """
     original_len = len(df)
+  
+    features = ['SOG', 'Length', 'Breadth', 'Draught']
+    features = [f for f in features if f in df.columns]
     
-    if 'SOG' in df.columns:
-        df = df[(df['SOG'] >= 0) & (df['SOG'] < 50)] 
+    df_clean = df.dropna(subset=features)
+    if len(df_clean) == 0:
+        log.info("Keine Daten für Anomalie-Erkennung vorhanden.")
+        return df
 
-    if 'Length' in df.columns:
-        df = df[(df['Length'] > 0) & (df['Length'] <= 500)]  
+    model = IsolationForest(contamination=contamination, random_state=42)
+    preds = model.fit_predict(df_clean[features])
+    df_clean = df_clean[preds == 1] 
+
+    anomalies_removed = original_len - len(df_clean)
+    log.info(f"Anomalien (IsolationForest) entfernt: {anomalies_removed} Einträge")
     
-    if 'Breadth' in df.columns:
-        df = df[(df['Breadth'] > 0) & (df['Breadth'] <= 70)] 
-    
-    if 'Draught' in df.columns:
-        df = df[(df['Draught'] >= 0) & (df['Draught'] <= 25)]  
-    
-    anomalies_removed = original_len - len(df)
-    log.info(f"Anomalien entfernt: {anomalies_removed} Einträge")
-    
-    return df
+    return df_clean
 
 def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     """
