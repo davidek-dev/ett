@@ -1,14 +1,17 @@
-import debugpy
-debugpy.listen(("0.0.0.0", 5678))
-print("Waiting for debugger to attach...")
-debugpy.wait_for_client()
+import sys
+import time
+# Debugger nur aktivieren, wenn das --debug Flag gesetzt ist
+if "--debug" in sys.argv:
+    import debugpy
+    debugpy.listen(("0.0.0.0", 5678))
+    print("Waiting for debugger to attach...")
+    debugpy.wait_for_client()
 
 import numpy as np
 import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
 import os
-import sys
 from utils.dataclean import process_vessel_data 
 from utils.log import log
 
@@ -67,3 +70,10 @@ if __name__ == "__main__":
             if not os.path.exists(cleaned_html_path) or force_rebuild:
                 create_profiling_report(clean_df, cleaned_html_path, f"Cleaned Data: {dataset}")
 
+ 
+    log.info("Container bleibt aktiv. Drücke CTRL+C zum Beenden.")
+    try:
+        while True:
+            time.sleep(3600)  # Eine Stunde schlafen
+    except KeyboardInterrupt:
+        log.info("Container wird beendet.")
