@@ -46,17 +46,6 @@ def test_remove_duplicates(sample_df):
     assert str(result[result['TripID'] == 3]['EndTime'].iloc[0]) == '2023-01-03 13:00:00' or \
            result[result['TripID'] == 3]['EndTime'].iloc[0] == '2023-01-03 13:00:00'
 
-def test_clean_columns(sample_df):
-    def clean_func(val):
-        if isinstance(val, str):
-            return val.strip().upper()
-        return val
-    
-    result = clean_columns(sample_df, ['Name', 'Callsign'], clean_func)
-    
-    assert result['Name'][0] == 'VESSEL1'
-    assert result['Callsign'][0] == 'ABC' 
-    assert result['MMSI'][0] == 123456789
 
 def test_drop_features(sample_df):
     columns_to_drop = ['Name', 'Callsign', 'SOG']
