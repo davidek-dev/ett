@@ -29,13 +29,13 @@ RUN apt-get update && apt-get install -y unzip g++ --no-install-recommends \
 COPY --from=builder /whl /whl
 
 # Run as non-root user
-RUN adduser -u 5678 --disabled-password --gecos "" appuser \
-    && mkdir -p /app/data \
-    && chown -R appuser /app
+#RUN adduser -u 5678 --disabled-password --gecos "" appuser \
+#    && mkdir -p /app/data \
+#    && chown -R appuser /app
 
 RUN pip install --no-cache /whl/* && rm -rf /whl
 
-USER appuser
+#USER appuser
 
 # Dateien kopieren und extrahieren
 COPY *.zip .
