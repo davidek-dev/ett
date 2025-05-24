@@ -13,11 +13,8 @@ import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
 import os
-from utils.dataclean import process_vessel_data 
+from utils.dataclean import process_vessel_data, pre_clean_csv
 from utils.log import log
-
-if not hasattr(np, 'VisibleDeprecationWarning'):
-    np.VisibleDeprecationWarning = DeprecationWarning
 
 
 def create_profiling_report(df, html_path, title):
@@ -41,9 +38,9 @@ if __name__ == "__main__":
         csv_path = f"./{dataset}.csv"
 
         log.info(f"Verarbeite Datensatz: {dataset}")
-        original_df = pd.read_csv(csv_path)
+        original_df = pd.read_csv(pre_clean_csv(csv_path))
+
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
-        
         clean_df = process_vessel_data(csv_path, columns_to_drop=['Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG'])
         log.info(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
 

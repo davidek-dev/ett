@@ -1,8 +1,24 @@
+import re
+from io import StringIO
 import pandas as pd
 import numpy as np
 from math import radians, sin, cos, sqrt, atan2
 from utils.log import log
 from sklearn.ensemble import IsolationForest
+
+def pre_clean_csv(csv_path: str) -> str:
+    """
+    Fix CSV inhalte (extra columns)
+    :param csv_path: Path to the CSV file
+    :return: Cleaned CSV content as path-like object
+    """
+    regex = r"'HAMBURG,GERMANY'"
+    with open(csv_path, 'r') as f:
+        file_content = f.read()
+    
+    cleaned_content = re.sub(regex, "HAMBURG", file_content)
+    
+    return StringIO(cleaned_content)
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
     """
@@ -113,7 +129,7 @@ def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     """
     log.info(f"Verarbeite Datei: {csv_path}")
     
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(pre_clean_csv(csv_path))
     log.info(f"Originaldaten: {len(df)} Einträge")
     
     df = convert_data_types(df)
