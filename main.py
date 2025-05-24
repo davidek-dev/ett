@@ -9,11 +9,14 @@ if "--debug" in sys.argv:
 
 import numpy as np
 
+if not hasattr(np, 'VisibleDeprecationWarning'):
+    np.VisibleDeprecationWarning = DeprecationWarning
+
 import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
 import os
-from utils.dataclean import process_vessel_data, pre_clean_csv
+from utils.dataclean import process_vessel_data, read_csv
 from utils.log import log
 
 
@@ -32,14 +35,15 @@ def create_sweetviz_report(df_original, df_cleaned, html_path, title=None):
 sets = ['bremerhaven_hamburg', 'felixstowe_rotterdam']
 
 if __name__ == "__main__":
-    force_rebuild = "--force" in sys.argv
+    force_rebuild = True #"--force" in sys.argv
     
     for dataset in sets: 
         csv_path = f"./{dataset}.csv"
 
         log.info(f"Verarbeite Datensatz: {dataset}")
-        original_df = pd.read_csv(pre_clean_csv(csv_path))
-
+        original_df = read_csv(csv_path)
+        original_df['Draught'] = pd.to_numeric(original_df['Draught'], errors='coerce')
+        
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
         clean_df = process_vessel_data(csv_path, columns_to_drop=['Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG'])
         log.info(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
@@ -58,7 +62,7 @@ if __name__ == "__main__":
         else:
             log.info(f"Sweetviz-Bericht für {dataset} existiert bereits. Übersprungen.")
 
-        if "--all-reports" in sys.argv:
+        if "--all-reports" in sys.argv or force_rebuild:
             original_html_path = f"data/{dataset}_original.html"
             cleaned_html_path = f"data/{dataset}_cleaned.html"
             
