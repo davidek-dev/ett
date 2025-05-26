@@ -38,14 +38,7 @@ def clean_vessel_data(df: pd.DataFrame) -> pd.DataFrame:
     Entfernen von unvollständigen Daten, Duplikaten und ungültigen Zeiteinträgen.
     """
     original_rows = len(df)
-    
-    required_columns = [
-        'StartTime', 'EndTime', 
-        'StartLongitude', 'StartLatitude', 
-        'EndLongitude', 'EndLatitude', 
-        'MMSI'
-    ]
-    
+
     df_clean = df.dropna()
     log.info(f"Zeilen mit fehlenden Werten entfernt: {original_rows - len(df_clean)}")
     before_duplicatecleaning = len(df_clean)
