@@ -18,7 +18,7 @@ def read_csv(csv_path: str) -> str:
     
     cleaned_content = re.sub(regex, "HAMBURG", file_content)
     
-    df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='warn')
+    df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='warn', low_memory=False)
     return df
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
@@ -76,18 +76,33 @@ def convert_data_types(df: pd.DataFrame) -> pd.DataFrame:
     """
     Konvertiert Datentypen in die richtigen Formate
     """
-    time_columns = ['StartTime', 'EndTime']
+    time_columns = ['StartTime', 'EndTime', 'time']
     if 'time' in df.columns:
         time_columns.append('time')
     
     for col in time_columns:
         if col in df.columns:
             before_na = df[col].isna().sum()
-            df[col] = pd.to_datetime(df[col], errors='coerce', dayfirst=True)
+            df[col] = pd.to_datetime(df[col], errors='coerce', yearfirst=True)  
             after_na = df[col].isna().sum()
             log.info(f"Konvertiere {col} zu datetime: {before_na} → {after_na} NaN")
 
-    numeric_columns = ['Length', 'Breadth', 'Draught', 'SOG']
+    numeric_columns = ['Length', 
+                       'Breadth', 
+                       'Draught', 
+                       'SOG', 
+                       'StartLatitude', 
+                       'StartLongitude', 
+                       'EndLatitude', 
+                       'EndLongitude',
+                       'Latitude',
+                       'Longitude',
+                       'TH',
+                       'TripID',
+                       'MMSI',
+                       'ID'
+                       ]
+    # Ensure numeric columns are converted to numeric types
     for col in numeric_columns:
         if col in df.columns:
             before_na = df[col].isna().sum()
@@ -119,7 +134,7 @@ def remove_anomalies(df: pd.DataFrame, contamination: float = 0.01) -> pd.DataFr
     df_clean = df[zero_filter]
     
     df_clean = df.copy()
-    model = IsolationForest(contamination=contamination, random_state=42)
+    model = IsolationForest(contamination=contamination, random_state=42) # TODO: remove anomalies sollte bei jedem mal aufgerufen werden, damit die Machine Learning property davon spürbar wird, oder?
     preds = model.fit_predict(df_clean[features])
     df_clean = df_clean[preds == 1] 
 
@@ -137,6 +152,9 @@ def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     df = read_csv(csv_path)
     log.info(f"Originaldaten: {len(df)} Einträge")
     
+    df = drop_features(df, columns_to_drop)
+    log.info(f"Unnötige Spalten entfernt")
+    
     df = convert_data_types(df)
     log.info(f"Datentypen konvertiert")
 
@@ -144,10 +162,6 @@ def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     log.info(f"Nach Bereinigung: {len(df)} Einträge")
     
     df = remove_anomalies(df)
-    log.info(f"Finale Daten: {len(df)} Einträge")
-   
-    df = drop_features(df, columns_to_drop)
-    log.info(f"Unnötige Spalten entfernt")
-    
-    
+    log.info(f"Finale Daten: {len(df)} Einträge")    
+
     return df
