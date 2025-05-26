@@ -2,14 +2,20 @@ import logging
 import colorlog
 import sys
 
+level = logging.INFO
+
+fmt_s = "%(white)s%(asctime)s%(reset)s | %(log_color)s%(levelname)s%(reset)s | %(blue)s%(filename)s:%(lineno)s%(reset)s | %(log_color)s%(message)s%(reset)s"
+
 stdout = colorlog.StreamHandler(stream=sys.stdout)
+stdout.setFormatter(colorlog.ColoredFormatter(fmt_s))
 
-fmt = colorlog.ColoredFormatter(
-    # %(name)s: ...  | %(process)d >>> %(log_color)s%(message)s%(reset)s
-    "%(white)s%(asctime)s%(reset)s | %(log_color)s%(levelname)s%(reset)s | %(blue)s%(filename)s:%(lineno)s%(reset)s | %(log_color)s%(message)s%(reset)s",
+# Configure root logger
+logging.basicConfig(
+    level=level,
+    format=fmt_s,
+    handlers=[stdout],
 )
-stdout.setFormatter(fmt)
 
+# Use this one
 log = logging.getLogger("Default")
-log.addHandler(stdout)
-log.setLevel(logging.DEBUG)
+log.info(f"Logger initialized with level: {logging.getLevelName(level)}")

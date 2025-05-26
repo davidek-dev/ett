@@ -40,6 +40,10 @@ def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = Fals
     :param inplace: Wenn True, wird das Original-DataFrame geändert, sonst eine Kopie
     :return: DataFrame ohne die angegebenen Features
     """
+    if not features_to_drop:
+        log.warning("Keine Features zum Entfernen angegeben.")
+        return df
+    
     valid_features = []
     for feature in features_to_drop:
         if feature in df.columns:
