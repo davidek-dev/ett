@@ -9,20 +9,63 @@ TODO: Abschnitt "Badges" mit CodeCoverage.io Badge
 
 ## 🧭 Inhaltsverzeichnis
 
+* [📋 Voraussetzungen](#-voraussetzungen)
+* [🚀 Quickstart ](#-quickstart)
+* [💻 Benutzung](#-benutzung)
 * [📖 Über das Projekt](#-über-das-projekt)
 * [✨ Features](#-features)
-* [📋 Voraussetzungen](#-voraussetzungen)
-* [🚀 Erste Schritte](#-erste-schritte)
-    * [Repository klonen](#repository-klonen)
-    * [Projekt starten](#projekt-starten)
-* [💻 Benutzung](#-benutzung)
-* [📂 Projektstruktur](#-projektstruktur)
+* [ Projektstruktur](#-projektstruktur)
 * [🛠️ Aktueller Entwicklungsstand und nächste Schritte](#️-aktueller-entwicklungsstand-und-nächste-schritte)
-* [🧑‍💻 Autoren](#-autoren)
-* [📜 Lizenz](#-lizenz)
-* [🐛 Fehlerbehebung](#-fehlerbehebung)
+* [ Fehlerbehebung](#-common-issues)
 
 ---
+
+## 📋 Voraussetzungen
+
+- Docker (Desktop) bzw. Docker Compose für die Containerisierung der Anwendung.
+- Git zum Klonen des Repositories.
+- Browser (z.B. Chrome, Firefox) zur Anzeige der Webanwendung.
+
+## 🚀 Quickstart
+Der erste Docker build dauert je nach Hardware 2-10 Minuten.
+Die erste Report-Erstellung benötigt je nach Hardware 5-25 Minuten. (45 auf einem Raspberry Pi 4)
+### Linux/MacOS:
+```bash
+git clone https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git
+cd group02
+./start.sh # Build and run docker container
+```
+### Windows:
+Docker Desktop (im Hintergrund offen) und Git müssen installiert sein. Danach kann das Projekt über die PowerShell gestartet werden:
+```bash
+git clone https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git
+cd group02
+.\start.ps1
+```
+
+## 💻 Benutzung
+
+### Daten Berichte
+Eine Übersicht der Originalen, bereinigten und Vergleichsansichten der Daten ist auf der Startseite der [Webanwendung](http://localhost:8080) (nach ausführung des Programmes), oder in dem Ordner [`reports/data-analysis`](./reports/data-analysis).
+
+### Navigation:
+Über die Kacheln auf der Startseite kannst du zu den verschiedenen verarbeiteten Berichten zu den Daten wechseln:
+
+- Originale Daten: Zeigt relevante Informationen über die originalen AIS-Daten
+
+- Bereinigte Daten: Zeigt genau wie bei der Ansicht davor relevante Informationen übe die bereinigten Daten. zusätzlich dazu werden hier die bereinigten Daten ins Verhältnis mit den Originalen gesetzt
+
+- Vergleichsansicht: Stellt die originalen und bereinigten Daten gegenüber und hebt Unterschiede hervor.
+
+### Team Dokumentation
+Die Team-Dokumentation und weitere Berichte sind im Ordner [`reports`](./reports) zu finden. Diese enthalten:
+- [**Branching**](./reports/SCRUM-Branching-140525-111047.pdf): Dokumentation des Branching-Modells und der Arbeitsweise im Team.
+- [**Datenbereinigung & Feature-Analyse**](./reports/SCRUM-Datenbereinigung%20&%20Feature-Analyse%20(AIS-Daten)-140525-110958.pdf): Übersicht Datenbereinigungs tools
+- [**Features Bedeutung**](./reports/SCRUM-Features%20Bedeutung-140525-110912.pdf): Erläuterung AIS Features.
+- [**Project Information**](./reports/SCRUM-Project%20Information-140525-111230.pdf): Allgemeine Informationen zum Projekt, Zielen und Vorgehensweise.
+- [**ML Algorithms & Feature selection**](./reports/SCRUM-Projektübersicht_%20ETA-Vorhersage%20mit%20Machine%20Learning%20aus%20AIS-Daten-030625-104908.pdf): Übersicht möglicher ML-Algorithmen, gewählte Features und abgeleitete Features.
+
+Dies sind exports aus Confluence und können dadurch export Fehler enthalten.
 
 ## 📖 Über das Projekt
 
@@ -36,8 +79,6 @@ Deshalb wird ein Tool benötigt, welches auf Grundlage historischer AIS Daten zu
 2. **Machine Learning zur ETT-Vorhersage:** Wir implementieren und evaluieren mindestens vier verschiedene Machine-Learning-Algorithmen (z.B. Random Forest, Gradient Boosting, LSTM, Linear Regression), um die ETT präzise vorherzusagen und den bestmöglichen Machine Learning Algorithmus zu finden.
 
 3. **Visualisierung und Analyse:** Die Ergebnisse, einschließlich der originalen, bereinigten und verglichenen Daten, werden über eine Weboberfläche bereitgestellt.
-
----
 
 ## ✨ Features
 
@@ -63,102 +104,9 @@ Deshalb wird ein Tool benötigt, welches auf Grundlage historischer AIS Daten zu
 
 * **Zukünftiges Feature: xyz:**
     * 🔮 
----
-
-## 📋 Voraussetzungen
-
-Bevor du beginnst, stelle sicher, dass die folgende Software auf deinem System installiert ist:
-
-* **Docker Desktop:** Erforderlich, um die Anwendung in einer containerisierten Umgebung auszuführen.
-    * [Offizielle Download-Seite](https://www.docker.com/products/docker-desktop/)
-
-* **Git:** Erforderlich, um das Repository zu klonen.
-    * [Offizielle Download-Seite](https://git-scm.com/downloads)
-
-* **Webbrowser:** Ein moderner Webbrowser wie Chrome, Firefox oder Edge, um auf die Webanwendung zuzugreifen.
-
-* **Hardwareanforderungen (Empfohlen):**
-    * RAM: Mindestens 8 GB (16 GB empfohlen für größere Datensätze)
-    * CPU: Moderner Mehrkern-Prozessor
-    
----
-
-## 🚀 Erste Schritte
-
-Folge diesen Schritten, um das Projekt lokal einzurichten und zu starten:
-
-### Repository klonen
-
-Öffne dein Terminal oder deine Kommandozeile und führe folgenden Befehl aus:
-
-```bash
-git clone [https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git](https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git)
-```
-
-### Projekt starten
-Die Anwendung wird über Docker-Container ausgeführt.
-
-#### Docker Desktop starten:
-Stelle sicher, dass Docker Desktop im Hintergrund läuft und betriebsbereit ist.
-
-#### Startmethode 1: Über die Kommandozeile: TODO ->
-- Navigiere in das geklonte Projektverzeichnis:
-
-```bash
-cd DEIN_PROJEKTNAME
-```
-
-- Starte die Docker-Container (Beispiel mit docker-compose):
-
-```bash
-docker-compose up -d --build
-```
-- (Passe diesen Befehl an, falls du nur ein Dockerfile verwendest, z.B.:
-
-```bash
-docker build -t ais-ett-predictor .
-docker run -p 8080:80 -d ais-ett-predictor
-```
-^
-TODO
-
-#### Startmethode 2: Über das Docker Plugin in Visual Studio Code (empfohlen):
-
-- Öffne das Projektverzeichnis in VS Code.
-
-- Stelle sicher, dass die Docker-Extension installiert ist.
-
-- Drücke links auf das Ausführen und Debuggen Symbol
-
-- Wähle daraufhin oben in der Seitenleiste bei Ausführen und Debuggen: "Python attach to Container" aus. Daraufhin startet der Docker Container automatisch
-
-#### Wichtiger Hinweis zur Dauer des erstmaligen Starts: ⏳
-
-Der erstmalige Aufbau des Docker-Containers, das Entpacken der Daten, die Datenverarbeitung und die Erstellung der Berichte kann zwischen 5 Minuten und 1,5 Stunden dauern, abhängig von der Datenmenge und deiner Systemleistung. Bitte habe Geduld und schließe das Terminal/VS Code nicht vorzeitig. Zukünftige Starts sind in der Regel deutlich schneller, da bereits gebaute Layer und verarbeitete Daten genutzt werden können.
-
-### Zugriff auf die Anwendung:
-
-Sobald der Container erfolgreich gestartet wurde und die initiale Datenverarbeitung abgeschlossen ist, wird ein Nginx-Server innerhalb des Containers gestartet. Du kannst die Webanwendung dann in deinem Browser unter folgender Adresse aufrufen:
-
-➡️ http://localhost:8080 ⬅️
-
-## 💻 Benutzung
-Nachdem die Anwendung gestartet ist und du http://localhost:8080 in deinem Browser geöffnet hast, siehst du die erste Seite der Datenvisualisierung.
-
-### Navigation:
-Über die Kacheln auf der Startseite kannst du zu den verschiedenen verarbeiteten Berichten zu den Daten wechseln:
-
-- Originale Daten: Zeigt relevante Informationen über die originalen AIS-Daten
-
-- Bereinigte Daten: Zeigt genau wie bei der Ansicht davor relevante Informationen übe die bereinigten Daten. zusätzlich dazu werden hier die bereinigten Daten ins Verhältnis mit den Originalen gesetzt
-
-- Vergleichsansicht: Stellt die originalen und bereinigten Daten gegenüber und hebt Unterschiede hervor.
-
-### Ausblick auf die Bedienung des zukünftigen UIs:
-TODO
-
 
 ## 📂 Projektstruktur
+```
 .
 ├── reports/
 │   ├── data-analysis/ 
@@ -192,8 +140,7 @@ TODO
 ├── start.ps1
 ├── start.sh
 └── README.md            # Diese Datei
-(Passe diese Struktur an dein Projekt an)
-
+```
 ## 🛠️ Aktueller Entwicklungsstand und nächste Schritte
 ### Aktueller Stand:
 
@@ -218,17 +165,8 @@ TODO
 - TODO
 
 
-## 🧑‍💻 Autoren
-[David Zeplin](https://collaborating.tuhh.de/cam4012)
-[Marvin Heydorn](https://collaborating.tuhh.de/cma0654)
-[Lennart Brandin](https://collaborating.tuhh.de/cdw7868)
-
-## 📜 Lizenz
-TODO
-
-## 🐛 Fehlerbehebung   TODO: COmmon Fehler sammeln und Lösungen finden
+## 🐛 Common issues
 ### Problem: Docker Container startet nicht oder bricht mit Fehlern ab.
-### Lösung:
 
 - Überprüfe die Docker-Logs für spezifische Fehlermeldungen (docker logs <container_name_or_id>).
 
@@ -239,7 +177,6 @@ TODO
 - Radikale Lösung (Achtung!): docker system prune -a löscht alle ungenutzten Docker-Ressourcen (Container, Images, Netzwerke, Volumes). Dies kann Speicherplatz freigeben, löscht aber auch möglicherweise benötigte, aber aktuell nicht laufende Container/Images. Danach den Build-Prozess neu starten.
 
 ### Problem: http://localhost:8080 ist nicht erreichbar oder zeigt "Seite nicht gefunden".
-### Lösung:
 
 - Stelle sicher, dass der Docker-Container erfolgreich gestartet ist und läuft (docker ps).
 
@@ -250,34 +187,9 @@ TODO
 - Warte, bis der initiale Datenverarbeitungsprozess abgeschlossen ist (siehe Hinweis zur Dauer). Der Webserver startet möglicherweise erst danach vollständig.
 
 ### Problem: Die Datenverarbeitung dauert extrem lange.
-### Lösung:
 
 - Dies kann beim ersten Start normal sein, besonders bei großen Datensätzen. Siehe den Hinweis unter "Erste Schritte".
 
 - Überprüfe die Systemauslastung (CPU, RAM, Festplatten-I/O). Ggf. Docker mehr Ressourcen zuweisen.
 
 - Für Entwicklungszwecke: Erwäge, mit einem kleineren Subset der Daten zu arbeiten, um Iterationszeiten zu verkürzen.
-
-### Tipp: Um zu sehen, welche Docker-Container laufen:
-
-```bash
-docker ps
-```
-### Tipp: Um alle Docker-Container (auch gestoppte) zu sehen:
-
-```bash
-docker ps -a
-```
-
-### Tipp: Um in einen laufenden Container hineinzuschauen (z.B. für Debugging):
-
-```bash
-docker exec -it <container_name_or_id> /bin/bash  # Oder /bin/sh
-```
-
-
-2. **Screenshots/GIFs einfügen:** Wo "[Kreativer Vorschlag: ... Screenshot ...]" steht, füge die entsprechenden visuellen Elemente ein. Speichere diese am besten in einem Unterordner im Repository (z.B. `docs/images/`) und verlinke sie relativ.
-3. **Projektstruktur anpassen:** Überprüfe und korrigiere die `Projektstruktur`, damit sie exakt dein Projekt widerspiegelt.
-4. **Befehle verifizieren:** Stelle sicher, dass die `docker`-Befehle korrekt für dein Setup sind.
-5. **Inhaltliche Anpassungen:** Lies jeden Abschnitt sorgfältig durch und passe den Inhalt an die spezifischen Details und den Fortschritt deines Projekts an.
-6. **Logo/Banner:** Falls gewünscht, erstelle und füge ein Logo oder Banner hinzu.
