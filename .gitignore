@@ -1,9 +1,8 @@
 *.csv
 .venv
 .out
-<<<<<<< HEAD
 **/__pycache__/
 .pytest_cache/
-=======
 **/*cache*/
->>>>>>> develop
+.python-version
+data/
