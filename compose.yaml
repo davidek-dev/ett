@@ -15,8 +15,9 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - reports:/usr/share/nginx/html/:ro  
+      - reports:/usr/share/nginx/html/
       - ./index.html:/usr/share/nginx/html/index.html:ro  
 
+      
 volumes:
   reports:

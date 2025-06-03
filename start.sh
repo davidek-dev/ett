@@ -1,7 +1,4 @@
-#!/bin/sh
-<<<<<<< HEAD
-docker compose build --no-cache
-=======
-docker compose build
->>>>>>> develop
+#!/bin/sh 
+docker compose build 
 docker compose up --remove-orphans
+

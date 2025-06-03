@@ -1,6 +1,25 @@
+import re
+from io import StringIO
 import pandas as pd
 import numpy as np
 from math import radians, sin, cos, sqrt, atan2
+from utils.log import log
+from sklearn.ensemble import IsolationForest
+
+def read_csv(csv_path: str) -> str:
+    """
+    Fix CSV inhalte (extra columns)
+    :param csv_path: Path to the CSV file
+    :return: DataFrame from fixed CSV
+    """
+    regex = r"'HAMBURG,GERMANY'"
+    with open(csv_path, 'r') as f:
+        file_content = f.read()
+    
+    cleaned_content = re.sub(regex, "HAMBURG", file_content)
+    
+    df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='warn', low_memory=False)
+    return df
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
     """
@@ -12,19 +31,6 @@ def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False
     """
     return df.drop_duplicates(subset=subset, keep=keep, inplace=inplace)
 
-def clean_columns(df: pd.DataFrame, columns: list, clean_func):
-    """
-    Wendet clean_func auf angegebene Columns im DataFrame an.
-    :param df: Das DataFrame
-    :param columns: Liste der zu bereinigenden Spaltennamen
-    :param clean_func: Funktion, die auf jede Spalte angewendet wird
-    :return: Bereinigtes DataFrame
-    """
-    for col in columns:
-        if col in df.columns:
-            df[col] = df[col].apply(clean_func)
-    return df
-
 def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = False) -> pd.DataFrame:
     """
     Entfernt bestimmte Features (Spalten) aus einem DataFrame.
@@ -34,7 +40,17 @@ def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = Fals
     :param inplace: Wenn True, wird das Original-DataFrame geändert, sonst eine Kopie
     :return: DataFrame ohne die angegebenen Features
     """
-    valid_features = [feature for feature in features_to_drop if feature in df.columns]
+    if not features_to_drop:
+        log.warning("Keine Features zum Entfernen angegeben.")
+        return df
+    
+    valid_features = []
+    for feature in features_to_drop:
+        if feature in df.columns:
+            log.debug(f"Feature '{feature}' wird entfernt.")
+            valid_features.append(feature)
+        else:
+            raise KeyError(f"Feature '{feature}' nicht im DataFrame gefunden.")
     
     return df.drop(columns=valid_features, inplace=inplace)
 
@@ -43,24 +59,14 @@ def clean_vessel_data(df: pd.DataFrame) -> pd.DataFrame:
     Entfernen von unvollständigen Daten, Duplikaten und ungültigen Zeiteinträgen.
     """
     original_rows = len(df)
-    
-    required_columns = [
-        'StartTime', 'EndTime', 
-        'StartLongitude', 'StartLatitude', 
-        'EndLongitude', 'EndLatitude', 
-        'MMSI'
-    ]
-    
-    df_clean = df.dropna(subset=required_columns)
-    print(f"Zeilen mit fehlenden Werten entfernt: {original_rows - len(df_clean)}")
-    
-    if 'TripID' in df_clean.columns:
-        df_clean = remove_duplicates(df_clean, subset=['TripID'])
-    
-    for col in ['StartTime', 'EndTime']:
-        if df_clean[col].dtype == 'object':
-            df_clean[col] = pd.to_datetime(df_clean[col], errors='coerce')
-    
+
+    df_clean = df.dropna()
+    log.info(f"Zeilen mit fehlenden Werten entfernt: {original_rows - len(df_clean)}")
+    before_duplicatecleaning = len(df_clean)
+    df_clean = remove_duplicates(df_clean)
+    after_duplicatecleaning = len(df_clean)
+    log.info(f"Duplikate entfernt: {before_duplicatecleaning - after_duplicatecleaning}")
+
     valid_times = df_clean['EndTime'] > df_clean['StartTime']
     df_clean = df_clean[valid_times]
     
@@ -70,73 +76,92 @@ def convert_data_types(df: pd.DataFrame) -> pd.DataFrame:
     """
     Konvertiert Datentypen in die richtigen Formate
     """
-    time_columns = ['StartTime', 'EndTime']
+    time_columns = ['StartTime', 'EndTime', 'time']
     if 'time' in df.columns:
         time_columns.append('time')
     
-    def to_datetime(value):
-        return pd.to_datetime(value, errors='coerce')
+    for col in time_columns:
+        if col in df.columns:
+            before_na = df[col].isna().sum()
+            df[col] = pd.to_datetime(df[col], errors='coerce', yearfirst=True)  
+            after_na = df[col].isna().sum()
+            log.info(f"Konvertiere {col} zu datetime: {before_na} → {after_na} NaN")
 
-    df = clean_columns(df, time_columns, to_datetime)
-
-    numeric_columns = ['Length', 'Breadth', 'Draught', 'SOG']
-    
-    def to_numeric(value):
-        return pd.to_numeric(value, errors='coerce')
-    
-    df = clean_columns(df, numeric_columns, to_numeric)
+    numeric_columns = ['Length', 
+                       'Breadth', 
+                       'Draught', 
+                       'SOG', 
+                       'StartLatitude', 
+                       'StartLongitude', 
+                       'EndLatitude', 
+                       'EndLongitude',
+                       'Latitude',
+                       'Longitude',
+                       'TH',
+                       'TripID',
+                       'MMSI',
+                       'ID'
+                       ]
+    # Ensure numeric columns are converted to numeric types
+    for col in numeric_columns:
+        if col in df.columns:
+            before_na = df[col].isna().sum()
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+            after_na = df[col].isna().sum()
+            log.info(f"Konvertiere {col} zu numeric: {before_na} → {after_na} NaN")
     
     return df
 
-def remove_anomalies(df: pd.DataFrame) -> pd.DataFrame:
+
+
+def remove_anomalies(df: pd.DataFrame, contamination: float = 0.01) -> pd.DataFrame:
     """
-    Entfernt Anomalien aus den Daten:
-    - Unrealistisch hohe Geschwindigkeiten
-    - Unplausible Schiffslängen
-    - Unplausible Schiffsbreiten
-    - Optional: Extremwerte bei der Reisezeit
+    Entfernt Anomalien aus den Daten
+    returns:
+    - df_clean: DataFrame ohne Anomalien
     """
     original_len = len(df)
+  
+    features = ['SOG', 'Length', 'Breadth', 'Draught']
+    features = [f for f in features if f in df.columns]
     
-    if 'SOG' in df.columns:
-        df = df[(df['SOG'] >= 0) & (df['SOG'] < 50)] 
+    if df.empty or all(df[feature].isna().all() for feature in features if feature in df.columns):
+        log.info("Keine Daten für Anomalie-Erkennung vorhanden.")
+        return df
 
-    if 'Length' in df.columns:
-        df = df[(df['Length'] > 0) & (df['Length'] <= 500)]  
+   
+    zero_filter = (df['SOG'] > 0) & (df['Length'] > 0) & (df['Breadth'] > 0) & (df['Draught'] > 0)
+    df_clean = df[zero_filter]
     
-    if 'Breadth' in df.columns:
-        df = df[(df['Breadth'] > 0) & (df['Breadth'] <= 70)] 
-    
-    if 'Draught' in df.columns:
-        df = df[(df['Draught'] >= 0) & (df['Draught'] <= 25)]  
-    
-    anomalies_removed = original_len - len(df)
-    print(f"Anomalien entfernt: {anomalies_removed} Einträge")
-    
-    return df
+    df_clean = df.copy()
+    model = IsolationForest(contamination=contamination, random_state=42) # TODO: remove anomalies sollte bei jedem mal aufgerufen werden, damit die Machine Learning property davon spürbar wird, oder?
+    preds = model.fit_predict(df_clean[features])
+    df_clean = df_clean[preds == 1] 
 
-def process_vessel_data(csv_path: str) -> pd.DataFrame:
+    anomalies_removed = original_len - len(df_clean)
+    log.info(f"Anomalien (IsolationForest) entfernt: {anomalies_removed} Einträge")
+    
+    return df_clean
+
+def process_vessel_data(csv_path: str, columns_to_drop=None) -> pd.DataFrame:
     """
     Führt alle Datenverarbeitungsschritte durch
     """
-    print(f"Verarbeite Datei: {csv_path}")
+    log.info(f"Verarbeite Datei: {csv_path}")
     
-    df = pd.read_csv(csv_path)
-    print(f"Originaldaten: {len(df)} Einträge")
+    df = read_csv(csv_path)
+    log.info(f"Originaldaten: {len(df)} Einträge")
     
-    df = clean_vessel_data(df)
-    print(f"Nach Bereinigung: {len(df)} Einträge")
+    df = drop_features(df, columns_to_drop)
+    log.info(f"Unnötige Spalten entfernt")
     
     df = convert_data_types(df)
-    print(f"Datentypen konvertiert")
+    log.info(f"Datentypen konvertiert")
+
+    df = clean_vessel_data(df)
+    log.info(f"Nach Bereinigung: {len(df)} Einträge")
     
     df = remove_anomalies(df)
-    print(f"Finale Daten: {len(df)} Einträge")
-   
-    columns_to_drop = ['ID', 'Callsign', 'Name', 'AisSourcen', 'time', 'Latitude', 'Longitude', 'TH', 'COG']
-    df = drop_features(df, columns_to_drop)
-    print(f"Unnötige Spalten entfernt")
-    
-    print(f"Finale Daten: {len(df)} Einträge")
-    
+    log.info(f"Finale Daten: {len(df)} Einträge")    
+
     return df
