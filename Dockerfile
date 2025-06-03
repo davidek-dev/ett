@@ -45,4 +45,4 @@ RUN unzip bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
 COPY --chown=appuser main.py .
 
 # Container exits after execution, use: docker-compose run sdgroup02 bash
-CMD python main.py --debug --all-reports && echo "Script ausgeführt"
+CMD python main.py --all-reports && echo "Script ausgeführt"

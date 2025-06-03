@@ -65,7 +65,7 @@ if __name__ == "__main__":
         log.info(f"Verarbeite Datensatz: {dataset}")
         original_df = read_csv(csv_path)
        
-        original_df['Draught'] = pd.to_numeric(original_df['Draught'], errors='coerce') # TODO: ist das kunst oder kann das weg?
+        original_df['Draught'] = pd.to_numeric(original_df['Draught'], errors='coerce') # Required for sweetviz comparison
         
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
         clean_df = process_vessel_data(csv_path, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination']) # TODO TH oder COG behalten?
