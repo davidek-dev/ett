@@ -106,7 +106,7 @@ def test_process_vessel_data(tmp_path, sample_df):
     assert not (result['SOG'] >= 50).any() 
 
 @pytest.mark.parametrize("test_input,expected", [
-    # 1. Kein fehlender Wert (sollte behalten werden)
+    # 1. Gültiger Datensatz
     (pd.DataFrame({
         'SOG': [25.0], 
         'StartTime': ['2023-01-01 10:00:00'], 
@@ -140,8 +140,39 @@ def test_data_filtering(test_input, expected, monkeypatch):
         return test_input
 
     monkeypatch.setattr(pd, 'read_csv', mock_read_csv)
-    
-    # columns_to_drop leer lassen, damit keine Spalten entfernt werden
     result = process_vessel_data("dummy_path.csv", columns_to_drop=[])
-    
+    assert len(result) == expected
+
+@pytest.mark.parametrize("test_input,expected", [
+    (pd.DataFrame({
+        'SOG': [25.0],
+        'StartTime': ['2023-01-01 10:00:00'],
+        'EndTime': ['2023-01-01 12:00:00'],
+        'MMSI': [123],
+        'StartLongitude': [1.0], 'StartLatitude': [1.0],
+        'EndLongitude': [2.0], 'EndLatitude': [2.0],
+        'TripID': [1],
+        'Length': [100],
+        'Breadth': [20],
+        'Draught': [5],
+        'COG': [90]
+    }), 1),
+    (pd.DataFrame({
+        'SOG': [25.0],
+        'StartTime': [None],
+        'EndTime': ['2023-01-01'],
+        'MMSI': [123],
+        'StartLongitude': [1], 'StartLatitude': [1],
+        'EndLongitude': [2], 'EndLatitude': [2],
+        'TripID': [2],
+        'Length': [100],
+        'Breadth': [20],
+        'Draught': [5],
+        'COG': [90]
+    }), 0),
+])
+def test_data_filtering(test_input, expected, tmp_path):
+    temp_csv = tmp_path / "test_input.csv"
+    test_input.to_csv(temp_csv, index=False)
+    result = process_vessel_data(str(temp_csv), columns_to_drop=[])
     assert len(result) == expected

@@ -28,8 +28,40 @@ if not hasattr(np, 'VisibleDeprecationWarning'):np.VisibleDeprecationWarning = D
 # Lokale imports
 from utils.dataclean import process_vessel_data, read_csv, convert_data_types
 from utils.log import log
+from utils.linear_regression import train_linear_regression, apply_linear_regression_model
+from utils.features import *
 
 FORCE_REBUILD = False # Setze auf True, um alle Berichte neu zu generieren
+
+def ensemble_remaining_travel_time(models, weights, ais_row, feature_cols=None):
+    """
+    Kombiniert mehrere Modelle mit Gewichtungen zu einer Ensemble-Vorhersage.
+    :param models: Liste von trainierten Modellen
+    :param weights: Liste von Gewichtungen
+    :param ais_row: DataFrame für die Vorhersage
+    :param feature_cols: Liste der Feature-Spalten (wie beim Training)
+    :return: Ensemble-Vorhersage als numpy-Array oder float
+    """
+    assert len(models) == len(weights), "Anzahl der Modelle und Gewichtungen muss übereinstimmen!"
+    weights = np.array(weights) / np.sum(weights)
+    ais_row = convert_data_types(ais_row)
+    ais_row = add_ml_features(ais_row)
+    if feature_cols is not None:
+        X = ais_row[feature_cols]
+    else:
+        X = ais_row  # Fallback, falls keine Feature-Liste übergeben wurde
+
+    predictions = np.zeros(len(X))
+    for model, weight in zip(models, weights):
+        predictions += model.predict(X) * weight
+    
+    stunden = int(predictions // 60)
+    minuten = int(predictions % 60)
+    log.info(f"Verbleibende Reisezeit: {stunden} Stunden und {minuten} Minuten")
+    
+    if len(predictions) == 1:
+        return float(predictions[0])
+    return predictions
 
 
 def create_profiling_report(df, html_path, title, force_rebuild=FORCE_REBUILD):
@@ -70,7 +102,35 @@ if __name__ == "__main__":
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
         clean_df = process_vessel_data(csv_path, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination']) # TODO TH oder COG behalten?
         log.info(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
+        # Linear Regression 
+        clean_df = add_ml_features(clean_df)
+        features = [
+            'SOG', 'Length', 'Breadth', 'Draught',
+            'Entfernung_km',                  # aus add_ml_features
+            'Durchschnittsgeschwindigkeit_kmh', # aus add_ml_features
+            'Startstunde',                      # aus add_ml_features
+            'Startwochentag',                   # aus add_ml_features
+            'Startmonat'                        # aus add_ml_features
+           # 'LaengenBreitenVerhaeltnis'        # aus add_ml_features
+        ]
 
+        # travel_time Feature hinzufügen
+        clean_df['travel_time'] = (pd.to_datetime(clean_df['EndTime']) - pd.to_datetime(clean_df['StartTime'])).dt.total_seconds() / 60
+        # Lineare Regression trainieren
+        model, mae, r2, X_test, y_test, y_pred = train_linear_regression(clean_df, features, 'travel_time')
+        log.info(f"Linear Regression MAE: {mae:.2f}, R2: {r2:.2f}")
+
+        ais_row = pd.DataFrame([{
+            'TripID': 1, 'MMSI': 123456789, 'StartLatitude': 53.5505, 'StartLongitude': 9.9928,
+            'StartTime': '2023-06-01 08:00:00', 'EndLatitude': 53.5511, 'EndLongitude': 9.9932,
+            'EndTime': '2023-06-01 09:00:00', 'ID': 1, 'time': 60, 'Length': 200, 'Breadth': 32,
+            'Draught': 10, 'Latitude': 53.5505, 'Longitude': 9.9928, 'SOG': 14.5, 'TH': 180
+        }])
+
+        restzeit = ensemble_remaining_travel_time([model], [1.0], ais_row, features)
+
+
+        # -------------------------------------------------------------------------------------------------------------------------------------
         sweetviz_path = f"data/{dataset}_comparison.html"  
 
         if not os.path.exists(sweetviz_path) or FORCE_REBUILD:
@@ -90,3 +150,5 @@ if __name__ == "__main__":
         if "--all-reports" in sys.argv or FORCE_REBUILD:
             create_profiling_report(original_df, f"data/{dataset}_original.html", f"Original Data: {dataset}", FORCE_REBUILD)
             create_profiling_report(clean_df, f"data/{dataset}_cleaned.html", f"Cleaned Data: {dataset}", FORCE_REBUILD)
+
+
