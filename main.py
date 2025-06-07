@@ -29,6 +29,7 @@ if not hasattr(np, 'VisibleDeprecationWarning'):np.VisibleDeprecationWarning = D
 from utils.dataclean import process_vessel_data, read_csv, convert_data_types
 from utils.log import log
 from utils.linear_regression import train_linear_regression, apply_linear_regression_model
+from utils.xgboost_regression import train_xgboost_regressor , apply_xgboost_model
 from utils.features import *
 
 FORCE_REBUILD = False # Setze auf True, um alle Berichte neu zu generieren
@@ -102,7 +103,13 @@ if __name__ == "__main__":
         log.info(f"Originaldaten geladen: {len(original_df)} Einträge")
         clean_df = process_vessel_data(csv_path, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination']) # TODO TH oder COG behalten?
         log.info(f"Datenbereinigung abgeschlossen: {len(clean_df)} Einträge")
-        # Linear Regression 
+        
+
+
+
+        # -------------------------------------------------------------------------------------------------------------------------------------
+
+        # Feature Engineering
         clean_df = add_ml_features(clean_df)
         features = [
             'SOG', 'Length', 'Breadth', 'Draught',
@@ -116,10 +123,19 @@ if __name__ == "__main__":
 
         # travel_time Feature hinzufügen
         clean_df['travel_time'] = (pd.to_datetime(clean_df['EndTime']) - pd.to_datetime(clean_df['StartTime'])).dt.total_seconds() / 60
-        # Lineare Regression trainieren
-        model, mae, r2, X_test, y_test, y_pred = train_linear_regression(clean_df, features, 'travel_time')
-        log.info(f"Linear Regression MAE: {mae:.2f}, R2: {r2:.2f}")
+        
+        # --- Lineare Regression trainieren ---
+        log.info("--- Training Lineare Regression ---")
+        lr_model, lr_mae, lr_r2, _, _, _ = train_linear_regression(clean_df, features, 'travel_time')
+        log.info(f"Lineare Regression - MAE: {lr_mae:.2f}, R2: {lr_r2:.2f}")
 
+        # --- XGBoost Regressor trainieren ---
+        log.info("--- Training XGBoost Regressor ---")
+        xgb_model, xgb_mae, xgb_r2, _, _, _ = train_xgboost_regressor(clean_df, features, 'travel_time')
+        log.info(f"XGBoost Regressor - MAE: {xgb_mae:.2f}, R2: {xgb_r2:.2f}")
+
+
+        # Beispiel für eine Vorhersage mit dem Ensemble
         ais_row = pd.DataFrame([{
             'TripID': 1, 'MMSI': 123456789, 'StartLatitude': 53.5505, 'StartLongitude': 9.9928,
             'StartTime': '2023-06-01 08:00:00', 'EndLatitude': 53.5511, 'EndLongitude': 9.9932,
@@ -127,7 +143,15 @@ if __name__ == "__main__":
             'Draught': 10, 'Latitude': 53.5505, 'Longitude': 9.9928, 'SOG': 14.5, 'TH': 180
         }])
 
-        restzeit = ensemble_remaining_travel_time([model], [1.0], ais_row, features)
+        log.info("--- Ensemble Vorhersage ---")
+        # You can now include the XGBoost model in your ensemble.
+        # For example, giving 20% weight to Linear Regression and 80% to XGBoost
+        restzeit = ensemble_remaining_travel_time(
+            models=[lr_model, xgb_model], 
+            weights=[0.5, 0.5],  # Adjust weights as needed, now linear regression and xgboost have equal weight
+            ais_row=ais_row,  
+            feature_cols=features
+        )
 
 
         # -------------------------------------------------------------------------------------------------------------------------------------
@@ -150,5 +174,3 @@ if __name__ == "__main__":
         if "--all-reports" in sys.argv or FORCE_REBUILD:
             create_profiling_report(original_df, f"data/{dataset}_original.html", f"Original Data: {dataset}", FORCE_REBUILD)
             create_profiling_report(clean_df, f"data/{dataset}_cleaned.html", f"Cleaned Data: {dataset}", FORCE_REBUILD)
-
-
