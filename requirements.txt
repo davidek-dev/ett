@@ -6,3 +6,5 @@ ydata-profiling
 pytest
 sweetviz
 scikit-learn
+xgboost==3.0.2
+setuptools 

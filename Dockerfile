@@ -1,4 +1,6 @@
-# build stage
+# =================
+#  1. Builder Stage
+# =================
 FROM python:3.12-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -9,40 +11,43 @@ WORKDIR /app
 
 COPY requirements.txt .
 
-RUN pip wheel --no-deps --wheel-dir /whl setuptools
-RUN pip wheel --no-deps --wheel-dir /whl -r requirements.txt
+RUN pip wheel --wheel-dir /whl -r requirements.txt
 
-# final stage, (smaller image)
+# =================
+#  2. Final Stage
+# =================
 FROM python:3.12-slim
 
 WORKDIR /app
 
 # Disable output buffering & bytecode generation
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    MPLCONFIGDIR=/app/data/matplotlib_cache
+    PYTHONUNBUFFERED=1
 
+# Install runtime dependencies
 RUN apt-get update && apt-get install -y unzip g++ --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# Get build packages
+# Create a non-root user for security
+# Running as a non-root user is a critical security best practice
+RUN adduser --system --group appuser
+
+# Copy the pre-built wheels from the builder stage
 COPY --from=builder /whl /whl
 
-# Run as non-root user
-#RUN adduser -u 5678 --disabled-password --gecos "" appuser \
-#    && mkdir -p /app/data \
-#    && chown -R appuser /app
+# Install the wheels and then clean them up
+RUN pip install --no-cache-dir /whl/* && rm -rf /whl
 
-RUN pip install --no-cache /whl/* && rm -rf /whl
+# Copy the application code, Unzip data files and remove the archives
+COPY . .
+RUN unzip -o felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip && \
+    unzip -o bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
 
-#USER appuser
+# Change ownership of the app directory to the non-root user
+RUN chown -R appuser:appuser /app
 
-# Dateien kopieren und extrahieren
-COPY *.zip .
-RUN unzip felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip
-RUN unzip bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
+# Switch to the non-root user
+USER appuser
 
-COPY --chown=appuser main.py .
-
-# Container exits after execution, use: docker-compose run sdgroup02 bash
-CMD python main.py --all-reports && echo "Script ausgeführt"
+# Set the default command to run your script
+CMD ["python", "main.py", "--all-reports"]
