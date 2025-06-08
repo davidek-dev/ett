@@ -1,37 +1,24 @@
 import pandas as pd
-import time  # Import time module
+import time
 from utils.log import log
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error, r2_score
 
-def train_linear_regression(df: pd.DataFrame, feature_cols: list, target_col: str):
+def train_linear_regression(features_train, features_test, target_train, target_test):
     """
-    Trainiert ein lineares Regressionsmodell und loggt einen detaillierten Bericht.
+    Trainiert ein lineares Regressionsmodell auf den übergebenen Trainingsdaten.
     """
     log.info("="*80)
     log.info("--- MODEL REPORT: Linear Regression ---")
-    
-    features = df[feature_cols]
-    target = df[target_col]
-    
-    features_train, features_test, target_train, target_test = train_test_split(
-        features, target, test_size=0.2, random_state=42
-    )
-    
     log.info(f"Train/Test Split: {len(features_train)} Trainingsdaten, {len(features_test)} Testdaten")
-    
+
     model = LinearRegression()
-    
-    # Trainingszeit messen
     start_time = time.time()
     model.fit(features_train, target_train)
     end_time = time.time()
     training_duration = end_time - start_time
-    
     log.info(f"Training abgeschlossen in: {training_duration:.2f} Sekunden")
-    
-    # Metriken berechnen
+
     predictions = model.predict(features_test)
     mae = mean_absolute_error(target_test, predictions)
     r2 = r2_score(target_test, predictions)
@@ -40,13 +27,14 @@ def train_linear_regression(df: pd.DataFrame, feature_cols: list, target_col: st
     log.info(f"Mean Absolute Error (MAE): {mae:.2f}")
     log.info(f"R-squared (R2): {r2:.2f}")
 
-    log.info("--- Model Parameters ---")
-    log.info(f"Intercept: {model.intercept_}")
-    # Log coefficients in a more readable format
-    coeffs = pd.Series(model.coef_, index=feature_cols).sort_values(ascending=False)
-    log.info("Coefficients:\n" + coeffs.to_string())
-    
-    # Vorschau der Vorhersagen anzeigen
+    log.info("--- Coefficients ---")
+    coef_df = pd.DataFrame({
+        'feature': features_train.columns,
+        'coefficient': model.coef_
+    })
+    coef_df = coef_df.sort_values('coefficient', key=abs, ascending=False).reset_index(drop=True)
+    log.info("Feature Coefficients:\n" + coef_df.to_string())
+
     log.info("--- Prediction Preview (first 5 test samples) ---")
     preview_df = pd.DataFrame({
         'Actual': target_test.head().values,
@@ -54,7 +42,7 @@ def train_linear_regression(df: pd.DataFrame, feature_cols: list, target_col: st
     })
     preview_df['Difference'] = preview_df['Actual'] - preview_df['Predicted']
     log.info("\n" + preview_df.to_string())
-    
+
     log.info("="*80)
 
     return model, mae, r2, features_test, target_test, predictions
