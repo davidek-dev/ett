@@ -5,14 +5,16 @@ param (
 )
 
 
+
 # --- Optuna-Flag ---
 if ($NoOptuna) {
-    Write-Host "Optuna-Optimierung wird deaktiviert." -ForegroundColor Yellow
+    Write-Host "Optuna-Optimierung wird deaktiviert. Stattdessen werden hardgecodete Parameter benutzt" -ForegroundColor Yellow
     $env:USE_OPTUNA = "false"
 } else {
-    Write-Host "Optuna-Optimierung ist aktiviert." -ForegroundColor Green
+    Write-Host "Optuna-Optimierung aktiviert. Dies kann zu längerer Laufzeit führen" -ForegroundColor Green
     $env:USE_OPTUNA = "true"
 }
+
 
 
 # --- GPU-Support ---
@@ -26,24 +28,28 @@ if ($null -ne $nvidiaSmiPath) {
     Write-Host "Keine NVIDIA GPU erkannt. :( Verwende Standard-CPU-Konfiguration." -ForegroundColor Yellow
 }
 
-
-# --- Docker Compose Befehl ausführen ---
 Write-Host ""
 
-# Prüfe, ob der -NoCache Schalter gesetzt wurde
-if ($NoCache) {
-    # Wenn ja, führe den Build als separaten Schritt mit --no-cache aus
-    Write-Host "ERZWINGE BUILD OHNE CACHE (SCHRITT 1/2)" -ForegroundColor Yellow
-    docker compose @composeArgs build --no-cache
 
-    Write-Host "Starte Docker-Container (SCHRITT 2/2)..." -ForegroundColor Cyan
-    # Führe danach 'up' aus, OHNE --build, da wir ja gerade gebaut haben
+
+# --- no cache ---
+if ($NoCache) {
+    Write-Host "Baue Docker Container ohne Cache 1/2 ..." -ForegroundColor Yellow
+    docker compose @composeArgs build --no-cache
+    Write-Host "Starte Docker-Container 2/2 ..." -ForegroundColor Cyan
     docker compose @composeArgs up -d --remove-orphans
 } else {
-    # Wenn nein, verwende den normalen, kombinierten Befehl, der den Cache nutzt
-    Write-Host "Starte und baue Docker-Container (falls nötig)..." -ForegroundColor Cyan
+    Write-Host "Starte und baue Docker-Container..." -ForegroundColor Cyan
     docker compose @composeArgs up -d --build --remove-orphans
 }
 
+
+
 Write-Host ""
-Write-Host "Docker-Container wurden im Hintergrund gestartet." -ForegroundColor Green
+Write-Host "Docker-Container wurde gestartet." -ForegroundColor Green
+Write-Host ""
+
+Write-Host "Öffne Frontend im Browser..." -ForegroundColor Cyan
+Start-Process "http://localhost:8080/"
+
+Write-Host "Skript abgeschlossen!" -ForegroundColor Green

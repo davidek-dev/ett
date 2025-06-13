@@ -1,4 +1,3 @@
-# Standardbibliotheksimporte
 import sys
 import time
 import os
@@ -10,33 +9,33 @@ if "--debug" in sys.argv:
     print("Waiting for debugger to attach...")
     debugpy.wait_for_client()
 
-# Erstelle data-Verzeichnis, falls nicht vorhanden
 DATA_DIR = "data"
 if not os.path.exists(DATA_DIR):
     os.makedirs(DATA_DIR)
     print(f"Verzeichnis '{DATA_DIR}/' erstellt")
 
-# Drittanbieter-Bibliotheksimporte
 import numpy as np
 import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
 import xgboost as xgb
 
-# Numpy-spezifische Warnings
 if not hasattr(np, 'VisibleDeprecationWarning'):np.VisibleDeprecationWarning = DeprecationWarning
 
-# Lokale imports
 from utils.dataclean import process_vessel_data, read_csv, convert_data_types
 from utils.log import log
 from utils.linear_regression import train_linear_regression, apply_linear_regression_model
 from utils.xgboost_regression import train_xgboost_regressor , apply_xgboost_model
 from utils.features import *
 
-FORCE_REBUILD = False # Setze auf True, um alle Berichte neu zu generieren
+FORCE_REBUILD = False
+
+
+# --------------------------------------------------------------------------------
+
 
 def ensemble_remaining_travel_time(models, weights, ais_row, feature_cols=None):
-    assert len(models) == len(weights), "Anzahl der Modelle und Gewichtungen muss übereinstimmen!"
+    assert len(models) == len(weights),                                     "Anzahl der Modelle und Gewichtungen muss übereinstimmen!"
     weights = np.array(weights) / np.sum(weights)
     ais_row = convert_data_types(ais_row)
     ais_row = add_ml_features(ais_row)
@@ -64,7 +63,6 @@ def ensemble_remaining_travel_time(models, weights, ais_row, feature_cols=None):
 
 
 def create_profiling_report(df, html_path, title, force_rebuild=FORCE_REBUILD):
-    """Erstellt einen Profiling-Bericht für den übergebenen DataFrame"""
     if not os.path.exists(html_path) or force_rebuild:
         log.info(f"Erstelle Profiling-Bericht: {html_path}")
         start_time = time.time()
@@ -79,27 +77,27 @@ def create_profiling_report(df, html_path, title, force_rebuild=FORCE_REBUILD):
 
 
 def create_sweetviz_report(df_original, df_cleaned, html_path, title=None):
-    """Erstellt einen vergleichenden Sweetviz-Bericht für Original- und bereinigte Daten"""
     report = sv.compare([df_original, "Original"], [df_cleaned, "Bereinigt"])
     report.show_html(html_path, layout='vertical')
     log.info(f"Sweetviz-Vergleichsbericht erstellt: {html_path}")
 
+
 sets = ['bremerhaven_hamburg', 'felixstowe_rotterdam']
 
-if __name__ == "__main__":
-    print(f"Force rebuild ist: {FORCE_REBUILD}")
 
+# --------------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+
+    print(f"Force rebuild ist: {FORCE_REBUILD}")
     use_optuna_flag = os.environ.get('USE_OPTUNA', 'true').lower() == 'true'
     
-    if not use_optuna_flag:
-        log.info("Optuna-Optimierung per Umgebungsvariable deaktiviert. Es werden Standard-Parameter verwendet.")
-    else:
-        log.info("Optuna-Optimierung ist aktiviert.")
-
 
     for dataset in sets: 
         csv_path = f"./{dataset}.csv"
 
+        # clean data
         log.info(f"Verarbeite Datensatz: {dataset}")
         original_df = read_csv(csv_path)
         original_df['Draught'] = pd.to_numeric(original_df['Draught'], errors='coerce')
@@ -116,9 +114,13 @@ if __name__ == "__main__":
 
         clean_df['travel_time'] = (pd.to_datetime(clean_df['EndTime']) - pd.to_datetime(clean_df['StartTime'])).dt.total_seconds() / 60
         
+
+
         log.info("--- Training Lineare Regression ---")
         lr_model, lr_mae, lr_r2, _, _, _ = train_linear_regression(clean_df, features, 'travel_time')
         log.info(f"Lineare Regression - MAE: {lr_mae:.2f}, R2: {lr_r2:.2f}")
+
+
 
         log.info("--- Training XGBoost Regressor ---")
         xgb_model, xgb_mae, xgb_r2, _, _, _ = train_xgboost_regressor(
@@ -130,7 +132,8 @@ if __name__ == "__main__":
         log.info(f"XGBoost Regressor - MAE: {xgb_mae:.2f}, R2: {xgb_r2:.2f}")
 
 
-        # Beispiel für eine Vorhersage mit dem Ensemble
+
+        # Beispiel Vorhersage mit dem Ensemble der Modelle
         ais_row = pd.DataFrame([{
             'TripID': 1, 'MMSI': 123456789, 'StartLatitude': 53.5505, 'StartLongitude': 9.9928,
             'StartTime': '2023-06-01 08:00:00', 'EndLatitude': 53.5511, 'EndLongitude': 9.9932,
@@ -145,6 +148,8 @@ if __name__ == "__main__":
             ais_row=ais_row,  
             feature_cols=features
         )
+
+
 
         sweetviz_path = f"data/{dataset}_comparison.html"  
 

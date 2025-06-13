@@ -2,36 +2,89 @@
 
 # --- Farben ---
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color - Setzt die Farbe auf den Standard zurück
+YELLOW='\033[0;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
 
-# Standardmäßig ist Optuna aktiviert
-export USE_OPTUNA="true"
 
-if [[ " $@ " =~ " --no-optuna " ]]; then
-    echo -e "${YELLOW}Optuna-Optimierung wird deaktiviert.${NC}"
+
+# --- Flags ---
+USE_OPTUNA_FLAG=true
+NO_CACHE_FLAG=false
+
+for arg in "$@"
+do
+    case $arg in
+        --no-optuna)
+        USE_OPTUNA_FLAG=false
+        shift
+        ;;
+        --no-cache)
+        NO_CACHE_FLAG=true
+        shift
+        ;;
+    esac
+done
+
+
+
+# --- Optuna ---
+if [ "$USE_OPTUNA_FLAG" = true ]; then
+    echo -e "${GREEN}Optuna-Optimierung aktiviert. Dies kann zu längerer Laufzeit führen.${NC}"
+    export USE_OPTUNA="true"
+else
+    echo -e "${YELLOW}Optuna-Optimierung wird deaktiviert. Stattdessen werden hardgecodete Parameter benutzt.${NC}"
     export USE_OPTUNA="false"
-else
-    echo -e "${GREEN}Optuna-Optimierung ist aktiviert.${NC}"
 fi
 
-COMPOSE_FILES="-f compose.yaml"
 
-# Prüfe, ob der Befehl 'nvidia-smi' existiert.
-if command -v nvidia-smi &> /dev/null
-then
+
+# --- GPU-Support ---
+composeArgs=("-f" "compose.yaml")
+if command -v nvidia-smi &> /dev/null; then
     echo -e "${GREEN}NVIDIA GPU erkannt. :D Verwende GPU-Konfiguration.${NC}"
-    # Füge die Override-Datei hinzu, um die gpu configs zu laden
-    COMPOSE_FILES="-f compose.yaml -f compose.gpu.yaml"
+    composeArgs+=("-f" "compose.gpu.yaml")
 else
-    echo -e "${YELLOW}ℹKeine NVIDIA GPU erkannt. :( Verwende Standard-CPU-Konfiguration.${NC}"
+    echo -e "${YELLOW}Keine NVIDIA GPU erkannt. :( Verwende Standard-CPU-Konfiguration.${NC}"
+fi
+echo "" 
+
+
+
+# --- Docker-Container bauen und starten ---
+if [ "$NO_CACHE_FLAG" = true ]; then
+    echo -e "${YELLOW}Baue Docker Container ohne Cache (1/2)...${NC}"
+    docker compose "${composeArgs[@]}" build --no-cache
+    echo -e "${CYAN}Starte Docker-Container (2/2)...${NC}"
+    docker compose "${composeArgs[@]}" up -d --remove-orphans
+else
+    echo -e "${CYAN}Starte und baue Docker-Container...${NC}"
+    docker compose "${composeArgs[@]}" up -d --build --remove-orphans
 fi
 
 echo ""
-echo -e "${BLUE}Baue Docker-Image(s)...${NC}"
-docker compose $COMPOSE_FILES build
+echo -e "${GREEN}Docker-Container wurde gestartet.${NC}"
+echo ""
+
+
+
+# --- Frontend im Browser öffnen ---
+URL="http://localhost:8080/"
+echo -e "${CYAN}Versuche, das Frontend im Browser zu öffnen unter: $URL ${NC}"
+
+case "$(uname -s)" in
+   Linux*)
+     xdg-open "$URL" >/dev/null 2>&1 || echo "Konnte den Browser nicht automatisch öffnen. Bitte manuell zu $URL navigieren."
+     ;;
+   Darwin*) # macOS
+     open "$URL"
+     ;;
+   *)
+     echo "Unbekanntes Betriebssystem. Bitte manuell zu $URL navigieren."
+     ;;
+esac
+
+
 
 echo ""
-echo -e "${BLUE}Starte Docker-Container...${NC}"
-docker compose $COMPOSE_FILES up --remove-orphans
+echo -e "${GREEN}Skript abgeschlossen!${NC}"
