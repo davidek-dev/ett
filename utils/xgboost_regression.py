@@ -12,8 +12,7 @@ def get_device():
     Fällt auf 'cpu' zurück, wenn keine kompatible GPU gefunden wird.
     """
     try:
-        dummy_data = pd.DataFrame([1])
-        dummy_dmatrix = xgb.DMatrix(dummy_data)
+        dummy_dmatrix = xgb.DMatrix(data=[[0]], label=[0])
         xgb.train({'device': 'cuda', 'verbosity': 0}, dummy_dmatrix, num_boost_round=1)
         log.info("NVIDIA GPU gefunden. Training wird auf 'cuda' ausgeführt.")
         return 'cuda'

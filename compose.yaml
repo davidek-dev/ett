@@ -1,6 +1,6 @@
 services:
   sdgroup02:
-    image: sdgroup02-cpu
+    image: sdgroup02
     build:
       context: .
     ports:

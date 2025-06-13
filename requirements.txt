@@ -9,3 +9,5 @@ scikit-learn
 xgboost
 setuptools 
 optuna
+numpy
+#torch
