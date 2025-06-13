@@ -1,11 +1,27 @@
+# 1. Definiere ein Build-Argument mit einem Standardwert für die CPU-Version.
+ARG BASE_IMAGE=python:3.12-slim
+
 # =================
 #  1. Builder Stage
 # =================
-FROM python:3.12-slim AS builder
+FROM ${BASE_IMAGE} AS builder
 
+# NEU: Setzt den Modus auf nicht-interaktiv, um Abfragen während des Builds zu verhindern.
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Installiere Abhängigkeiten.
+# HINZUGEFÜGT: 'software-properties-common' um PPAs hinzuzufügen und 'gnupg' für die Schlüsselverwaltung.
+# Der Befehl 'add-apt-repository' wird jetzt korrekt ausgeführt, um die Python 3.12 Quelle hinzuzufügen.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    software-properties-common \
+    gnupg \
+    && add-apt-repository ppa:deadsnakes/ppa -y \
+    && apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    && rm -rf /var/lib/apt/lists/*
+    python3.12 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.12 /usr/bin/python
 
 WORKDIR /app
 
@@ -16,38 +32,42 @@ RUN pip wheel --wheel-dir /whl -r requirements.txt
 # =================
 #  2. Final Stage
 # =================
-FROM python:3.12-slim
+FROM ${BASE_IMAGE}
 
 WORKDIR /app
+
+# NEU: Setzt den Modus auch in der finalen Stage auf nicht-interaktiv.
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Disable output buffering & bytecode generation
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Install runtime dependencies
-RUN apt-get update && apt-get install -y unzip g++ --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
+# Installiere Laufzeit-Abhängigkeiten. Auch hier wird die korrekte PPA-Logik angewendet.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    software-properties-common \
+    gnupg \
+    && add-apt-repository ppa:deadsnakes/ppa -y \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    python3.12 \
+    python3-pip \
+    unzip \
+    g++ \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.12 /usr/bin/python
 
-# Create a non-root user for security
-# Running as a non-root user is a critical security best practice
 RUN adduser --system --group appuser
 
-# Copy the pre-built wheels from the builder stage
 COPY --from=builder /whl /whl
 
-# Install the wheels and then clean them up
 RUN pip install --no-cache-dir /whl/* && rm -rf /whl
 
-# Copy the application code, Unzip data files and remove the archives
 COPY . .
 RUN unzip -o felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip && \
     unzip -o bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
 
-# Change ownership of the app directory to the non-root user
 RUN chown -R appuser:appuser /app
 
-# Switch to the non-root user
 USER appuser
 
-# Set the default command to run your script
 CMD ["python", "main.py", "--all-reports"]
