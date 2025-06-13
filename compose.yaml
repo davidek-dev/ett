@@ -4,11 +4,13 @@ services:
     build:
       context: .
     ports:
-      - 5678:5678
+      - "5678:5678" 
     volumes:
       - reports:/app/data
       - ./tests:/app/tests 
-      - ./utils:/app/utils  
+      - ./utils:/app/utils
+    environment:
+      - USE_OPTUNA
 
   nginx:
     image: nginx:alpine
@@ -17,7 +19,6 @@ services:
     volumes:
       - reports:/usr/share/nginx/html/
       - ./index.html:/usr/share/nginx/html/index.html:ro  
-
       
 volumes:
   reports:
