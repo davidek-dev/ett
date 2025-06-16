@@ -2,7 +2,7 @@ import logging
 import colorlog
 import sys
 
-level = logging.INFO
+level = logging.DEBUG
 
 fmt_s = "%(white)s%(asctime)s%(reset)s | %(log_color)s%(levelname)s%(reset)s | %(blue)s%(filename)s:%(lineno)s%(reset)s | %(log_color)s%(message)s%(reset)s"
 

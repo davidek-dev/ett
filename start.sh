@@ -40,10 +40,10 @@ fi
 
 
 # --- GPU-Support ---
-composeArgs=("-f" "compose.yaml")
+composeArgs=("-f" "compose.yaml", "sdgroup02", "-remove-orphans")
 if command -v nvidia-smi &> /dev/null; then
     echo -e "${GREEN}NVIDIA GPU erkannt. :D Verwende GPU-Konfiguration.${NC}"
-    composeArgs+=("-f" "compose.gpu.yaml")
+    composeArgs+=("-f" "compose.gpu.yaml", "sdgroup02", "-remove-orphans")
 else
     echo -e "${YELLOW}Keine NVIDIA GPU erkannt. :( Verwende Standard-CPU-Konfiguration.${NC}"
 fi
@@ -56,10 +56,10 @@ if [ "$NO_CACHE_FLAG" = true ]; then
     echo -e "${YELLOW}Baue Docker Container ohne Cache (1/2)...${NC}"
     docker compose "${composeArgs[@]}" build --no-cache
     echo -e "${CYAN}Starte Docker-Container (2/2)...${NC}"
-    docker compose "${composeArgs[@]}" up -d --remove-orphans
+    docker compose "${composeArgs[@]}" up -d sdgroup02 --remove-orphans
 else
     echo -e "${CYAN}Starte und baue Docker-Container...${NC}"
-    docker compose "${composeArgs[@]}" up -d --build --remove-orphans
+    docker compose "${composeArgs[@]}" up -d sdgroup02 --build --remove-orphans
 fi
 
 echo ""
@@ -88,3 +88,6 @@ esac
 
 echo ""
 echo -e "${GREEN}Skript abgeschlossen!  Die Logs siehst du in Docker Desktop :) ${NC}"
+#!/bin/sh
+docker compose build
+docker compose up sdgroup02 --remove-orphans

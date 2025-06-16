@@ -4,3 +4,4 @@
 **/*cache*/
 .python-version
 data/
+models/
