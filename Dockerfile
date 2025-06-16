@@ -35,4 +35,4 @@ COPY . .
 RUN unzip -o felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip && \
     unzip -o bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip
 
-CMD ["python3", "main.py", "--all-reports"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

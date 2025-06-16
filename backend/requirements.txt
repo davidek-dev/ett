@@ -1,4 +1,3 @@
-# Requirements to be installed in the container
 debugpy
 colorlog
 pandas
@@ -10,4 +9,10 @@ xgboost
 setuptools 
 optuna
 numpy
+joblib
+fastapi
+uvicorn[standard]
+python-multipart
 #torch
+
+

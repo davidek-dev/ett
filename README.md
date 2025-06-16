@@ -3,6 +3,27 @@
 
 Dieses Projekt nutzt Machine Learning zur Vorhersage der Estimated Time of Travel (ETT) basierend auf AIS-Daten und visualisiert die Ergebnisse sowie die verarbeiteten Daten in einer benutzerfreundlichen interaktiven Weboberfläche.
 
+für die testreise.csv : darin ist eine reise von bremerhaven nach hamburg, die eine gesamte reisezeit von 9 Stunden und 30 Minuten haben sollte (Containerschiff mit 15.2 Knoten)
+WICHTIG: vor der Entwicklung muss einmalig ausgeführt werden:
+
+
+
+cd frontend
+
+->
+
+npm install
+
+
+
+
+danach kann wieder 
+
+cd .. 
+
+in das directory davor gesprungen werden und mithilfe von start.ps1 auf windows bzw. start.sh auf linux und mac die app gelauncht werden.
+
+
 TODO: Abschnitt "Badges" mit CodeCoverage.io Badge
 
 ---
