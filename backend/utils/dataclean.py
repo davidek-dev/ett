@@ -14,8 +14,7 @@ def read_csv(csv_path: str) -> pd.DataFrame:
     
     cleaned_content = re.sub(regex, "HAMBURG", file_content)
     
-    # KORREKTUR: 'on_bad_lines' von 'warn' auf 'skip' geändert.
-    # Dies überspringt fehlerhafte Zeilen, ohne eine Warnung auszugeben.
+
     df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='skip', low_memory=False)
     return df
 
@@ -43,7 +42,6 @@ def drop_features(df: pd.DataFrame, features_to_drop: list, inplace: bool = Fals
         return df
     
     valid_features = [f for f in features_to_drop if f in df.columns]
-    # Fehlende Features werden ignoriert, nur vorhandene werden entfernt
     return df.drop(columns=valid_features, inplace=inplace)
 
 def clean_vessel_data(df: pd.DataFrame) -> pd.DataFrame:

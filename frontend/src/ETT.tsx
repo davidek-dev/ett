@@ -1,4 +1,3 @@
-// frontend/src/ETT.tsx
 
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
@@ -16,19 +15,18 @@ function ETT() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // NEUE HILFSFUNKTION: Formatiert die Gesamtminuten in einen lesbaren String.
+
   const formatTravelTime = (totalMinutes: number): string => {
     if (totalMinutes < 0) {
       return "Ungültige Zeit";
     }
 
-    // Wandle die Minuten in ganze Sekunden um, um Rundungsfehler zu vermeiden.
     const totalSeconds = Math.floor(totalMinutes * 60);
     
     const hours = Math.floor(totalSeconds / 3600);
     const remainingSecondsAfterHours = totalSeconds % 3600;
     const minutes = Math.floor(remainingSecondsAfterHours / 60);
-    const seconds = remainingSecondsAfterHours % 60; // Der Rest sind die Sekunden
+    const seconds = remainingSecondsAfterHours % 60; 
 
     return `${hours} Stunden, ${minutes} Minuten und ${seconds} Sekunden`;
   };
@@ -99,7 +97,6 @@ function ETT() {
       {prediction && (
         <div className="result-box">
           <h3>Ergebnis der Vorhersage:</h3>
-          {/* KORREKTUR: Die neue Formatierungsfunktion wird hier aufgerufen. */}
           <p className="prediction">
             {formatTravelTime(prediction.estimated_travel_time)}
           </p>

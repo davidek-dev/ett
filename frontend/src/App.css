@@ -1,20 +1,17 @@
-/* Globale Stile und Layout für die Anwendung */
 #root {
-  max-width: 800px; /* Etwas mehr Platz für die Inhalte */
+  max-width: 800px; 
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
 }
 
-/* Container für die gesamte Komponente */
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem; /* Abstand zwischen den Elementen */
+  gap: 1.5rem; 
 }
 
-/* Styling für die Drag-and-Drop-Zone */
 .dropzone {
   width: 100%;
   padding: 40px 20px;
@@ -26,13 +23,11 @@
   transition: border-color 0.3s, background-color 0.3s;
 }
 
-/* Visuelles Feedback, wenn eine Datei über die Zone gezogen wird */
 .dropzone.active {
   border-color: #646cff;
   background-color: #3a3a4a;
 }
 
-/* Visuelles Feedback für deaktivierte Zone */
 .dropzone.disabled {
   cursor: not-allowed;
   background-color: #202020;
@@ -45,7 +40,6 @@
   font-size: 1.1em;
 }
 
-/* Info-Text für die ausgewählte Datei */
 .file-info {
   font-size: 1em;
   color: #ccc;
@@ -54,7 +48,6 @@
   color: #fff;
 }
 
-/* Wir stylen den Button hier spezifischer, damit er sich abhebt */
 button {
   border-radius: 8px;
   border: 1px solid transparent;
@@ -79,7 +72,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Styling für die Ladeanzeige (einfacher Spinner) */
 .loader {
   border: 4px solid #f3f3f3;
   border-top: 4px solid #646cff;
@@ -94,7 +86,6 @@ button:disabled {
   100% { transform: rotate(360deg); }
 }
 
-/* Styling für Fehlermeldungen */
 .error-message {
   color: #ff6b6b;
   background-color: #4d2f2f;
@@ -102,10 +93,9 @@ button:disabled {
   border-radius: 8px;
   border: 1px solid #ff6b6b;
   max-width: 90%;
-  word-wrap: break-word; /* Stellt sicher, dass lange Fehlermeldungen umbrechen */
+  word-wrap: break-word; 
 }
 
-/* Styling für die Ergebnisbox */
 .result-box {
   margin-top: 1rem;
   padding: 1.5rem;

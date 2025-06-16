@@ -1,4 +1,3 @@
-# backend/main.py
 import os
 import joblib
 import io
@@ -6,9 +5,8 @@ import traceback
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
 import pandas as pd
-import xgboost as xgb # KORREKTUR: XGBoost muss hier importiert werden.
+import xgboost as xgb
 
-# Importiere die Haupt-Trainingsfunktion und Hilfsfunktionen
 from train import run_training_pipeline
 from utils.dataclean import convert_data_types
 from utils.features import add_ml_features
@@ -16,9 +14,7 @@ from utils.log import log
 
 app = FastAPI(title="Travel Time Prediction API")
 
-# Globaler "Speicher" für die geladenen Modelle.
 ml_models = {}
-# Pfad für die Artefakte definieren
 ARTEFACTS_DIR = "artefacts"
 
 @app.on_event("startup")
@@ -29,7 +25,6 @@ def startup_train_and_load():
     is_dev_mode = os.environ.get('DEV_MODE', 'false').lower() == 'true'
     model_path = os.path.join(ARTEFACTS_DIR, 'linreg_model.joblib')
 
-    # Stelle sicher, dass der Artefakt-Ordner existiert
     os.makedirs(ARTEFACTS_DIR, exist_ok=True)
 
     if is_dev_mode and os.path.exists(model_path):
@@ -66,15 +61,12 @@ def predict_travel_time(df: pd.DataFrame):
     
     X = df_prepared[FEATURE_COLS]
 
-    # Vorhersagen der einzelnen Modelle
     pred_linreg = ml_models['linreg_model'].predict(X)
     pred_knn = ml_models['knn_model'].predict(ml_models['knn_scaler'].transform(X))
     
-    # KORREKTUR: Das DataFrame muss vor der Vorhersage in eine DMatrix umgewandelt werden.
     dpredict = xgb.DMatrix(X)
     pred_xgb = ml_models['xgb_model'].predict(dpredict)
 
-    # Ensemble-Vorhersage (ohne SVR)
     ensemble_prediction = sum(w * pred for w, pred in zip(BEST_WEIGHTS, [pred_linreg, pred_knn, pred_xgb]))
     
     return float(ensemble_prediction[0])
