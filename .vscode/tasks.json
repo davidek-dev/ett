@@ -12,6 +12,9 @@
 			"label": "docker-compose: up",
 			"dockerCompose": {
 				"up": {
+					"services": [
+						"sdgroup02-debugpy"
+					],
 					"detached": true,
 					"build": true,
 				},

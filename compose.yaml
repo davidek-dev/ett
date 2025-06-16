@@ -1,16 +1,34 @@
 services:
-  sdgroup02:
-    image: sdgroup02
+  sdgroup02-base:
+    image: sdgroup02-base
     build:
       context: .
-    ports:
-      - "5678:5678" 
+    environment:
+      FORCE_REBUILD: "false"
+      FORCE_RETRAIN: "false"
+      USE_OPTUNA: "true"
     volumes:
       - reports:/app/data
       - ./tests:/app/tests 
-      - ./utils:/app/utils
+      - ./utils:/app/utils  
+      - ./models:/app/models
+
+  sdgroup02:
+    extends:
+      service: sdgroup02-base
+
+  sdgroup02-debugpy:
+    image: sdgroup02
+    extends:
+      service: sdgroup02-base
     environment:
-      - USE_OPTUNA
+      - DEBUG=true
+    ports:
+      - 5678:5678
+    volumes:
+      - reports:/app/data
+      - ./tests:/app/tests 
+      - ./utils:/app/utils  
 
   nginx:
     image: nginx:alpine
