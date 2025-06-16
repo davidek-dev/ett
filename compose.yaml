@@ -1,24 +1,39 @@
-services:
-  sdgroup02:
-    image: sdgroup02
-    build:
-      context: .
-    ports:
-      - "5678:5678" 
-    volumes:
-      - reports:/app/data
-      - ./tests:/app/tests 
-      - ./utils:/app/utils
-    environment:
-      - USE_OPTUNA
+# Universelle compose.yaml
 
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "8080:80"
+services:
+  backend:
+    build: ./backend
+    container_name: ett-backend
+    # Liest die .env Datei, die vom start.ps1 Skript erstellt wird
+    env_file:
+      - .env
+    networks:
+      - ett-net
+    # Wir fügen hier das Volume für die Artefakte hinzu, damit es in beiden Modi funktioniert
     volumes:
-      - reports:/usr/share/nginx/html/
-      - ./index.html:/usr/share/nginx/html/index.html:ro  
-      
-volumes:
-  reports:
+      - ./artefacts:/app/artefacts
+
+  frontend:
+    container_name: ett-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      # Wählt die Build-Stufe (dev oder prod) basierend auf der .env Variable
+      target: ${FRONTEND_STAGE:-prod}
+    ports:
+      # Weist die Ports (8080:80 für prod, 5173:5173 für dev) basierend auf der .env Variable zu
+      - "${FRONTEND_PORT_MAPPING:-8080:80}"
+    # Das Volume wird immer gemountet.
+    # Im Dev-Modus: ermöglicht Hot-Reloading.
+    # Im Prod-Modus: hat keine negative Auswirkung, da NGINX die gebauten Dateien aus einem anderen Verzeichnis liest.
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - ett-net
+    depends_on:
+      - backend
+
+networks:
+  ett-net:
+    driver: bridge

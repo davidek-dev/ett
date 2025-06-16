@@ -1,10 +1,18 @@
 services:
-  sdgroup02:
-    image: sdgroup02-gpu
+  # Wir überschreiben hier nur den 'backend' Service
+  backend:
+    # Wir geben dem GPU-Image einen eigenen Namen, um Konflikte zu vermeiden
+    image: ett-backend-gpu
+    
+    # Wir fügen dem Build-Prozess aus der Haupt-compose.yaml
+    # nur die nötigen Argumente hinzu.
     build:
-      context: .
       args:
+        # KORREKTUR: Das Kommentarzeichen wurde entfernt.
+        # Jetzt wird das NVIDIA CUDA Image als Basis für den Build verwendet.
         BASE_IMAGE: nvidia/cuda:12.1.1-devel-ubuntu22.04
+
+    # Dies ist der entscheidende Teil für die GPU-Zuweisung
     deploy:
       resources:
         reservations:
@@ -12,9 +20,4 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
-    volumes:
-      - reports:/app/data
-      - ./tests:/app/tests
-      - ./utils:/app/utils
-    environment:
-      - USE_OPTUNA
+
