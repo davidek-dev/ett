@@ -1,4 +1,3 @@
-# backend/train.py
 import os
 import joblib
 import pandas as pd
@@ -7,17 +6,16 @@ from sklearn.model_selection import train_test_split
 from itertools import product
 from sklearn.metrics import mean_absolute_error
 
-# --- Importiere deine getrennten Hilfsfunktionen ---
+
 from utils.dataclean import read_csv, process_dataframe
 from utils.reporting import generate_all_reports
 from utils.features import add_ml_features
 from utils.log import log
 
-# --- Importiere die ML-Modell-Trainingsfunktionen ---
+
 from utils.linear_regression import train_linear_regression
 from utils.xgboost_regression import train_xgboost_regressor
-# KORREKTUR: SVR-Import entfernt
-# from utils.support_vector_regression import train_support_vector_regression
+
 from utils.knn_regression import train_knn_regression
 
 def find_best_ensemble_weights(y_true, model_predictions, step=0.01, min_weight=0.1, max_weight=0.5):
@@ -81,6 +79,7 @@ def run_training_pipeline():
     features_df = prepared_df[features]
     target = prepared_df['travel_time']
 
+
     # --- MACHINE LEARNING - TRAINING ---
     log.info("--- Starte Machine-Learning-Training ---")
     features_train, features_test, target_train, target_test = train_test_split(features_df, target, test_size=0.2, random_state=42)
@@ -94,9 +93,7 @@ def run_training_pipeline():
     knn_model, knn_scaler, knn_mae, knn_r2, _, _, knn_y_pred = train_knn_regression(features_train, features_test, target_train, target_test, n_neighbors=100)
     log.info(f"KNN MAE: {knn_mae:.2f}, R2: {knn_r2:.2f}")
     
-    # KORREKTUR: SVR-Trainingsblock entfernt.
 
-    # KORREKTUR: svr_y_pred aus der Liste für die Gewichtungs-Suche entfernt.
     best_weights, best_mae = find_best_ensemble_weights(target_test, [linreg_y_pred, knn_y_pred, xgb_y_pred])
     log.info(f"Optimale Ensemble-Gewichte: {best_weights}, MAE: {best_mae:.2f}")
 
@@ -105,9 +102,6 @@ def run_training_pipeline():
     joblib.dump(linreg_model, os.path.join(ARTEFACTS_DIR, 'linreg_model.joblib'))
     joblib.dump(knn_model, os.path.join(ARTEFACTS_DIR, 'knn_model.joblib'))
     joblib.dump(knn_scaler, os.path.join(ARTEFACTS_DIR, 'knn_scaler.joblib'))
-    # KORREKTUR: SVR-Modelle werden nicht mehr gespeichert.
-    # joblib.dump(svr_model, os.path.join(ARTEFACTS_DIR, 'svr_model.joblib'))
-    # joblib.dump(svr_scaler, os.path.join(ARTEFACTS_DIR, 'svr_scaler.joblib'))
     joblib.dump(xgb_model, os.path.join(ARTEFACTS_DIR, 'xgb_model.joblib'))
     
     ensemble_data = {

@@ -1,4 +1,3 @@
-# Finales Start-Skript
 
 # --- Flags ---
 param (
@@ -7,7 +6,6 @@ param (
     [switch]$Dev
 )
 
-# --- Umgebungsvariablen für Docker Compose erstellen ---
 $envContent = ""
 if ($NoOptuna) {
     $envContent += "USE_OPTUNA=false`n"
@@ -15,26 +13,23 @@ if ($NoOptuna) {
     $envContent += "USE_OPTUNA=true`n"
 }
 
-# --- Grundkonfiguration & Dev/Prod-Modus Logik ---
 $composeArgs = @("-f", "compose.yaml")
 $frontendUrl = "http://localhost:8080"
 
+# --- Dev Mode ---
 if ($Dev) {
     Write-Host "--- START IM ENTWICKLUNGSMODUS ---" -ForegroundColor Magenta
-    # Setze die Variablen für den Dev-Modus
     $envContent += "FRONTEND_STAGE=dev`n"
     $envContent += "FRONTEND_PORT_MAPPING=5173:5173`n"
-    $envContent += "DEV_MODE=true`n" # Steuert das Volume in compose.yaml
+    $envContent += "DEV_MODE=true`n" 
     $frontendUrl = "http://localhost:5173"
 } else {
     Write-Host "--- START IM PRODUKTIONSMODUS ---" -ForegroundColor Green
-    # Setze die Variablen für den Prod-Modus
     $envContent += "FRONTEND_STAGE=prod`n"
     $envContent += "FRONTEND_PORT_MAPPING=8080:80`n"
     $envContent += "DEV_MODE=false`n"
 }
 
-# Schreibe alle Umgebungsvariablen in die .env Datei
 Set-Content -Path ".env" -Value $envContent
 Write-Host "Konfigurationsdatei '.env' wurde erstellt/aktualisiert." -ForegroundColor Cyan
 Write-Host ""
@@ -44,9 +39,8 @@ Write-Host ""
 if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) {
     $composeArgs += "-f", "compose.gpu.yaml"
 }
-# ... Rest der Logik bleibt gleich ...
 
-# --- Build- & Start-Logik ---
+# --- Build- & Start ---
 Write-Host "Starte und baue Docker-Container..."
 if ($NoCache) {
     docker compose @composeArgs build --no-cache
