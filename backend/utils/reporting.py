@@ -1,4 +1,3 @@
-# utils/reporting.py
 import os
 import pandas as pd
 from ydata_profiling import ProfileReport
@@ -7,7 +6,6 @@ from .log import log
 import numpy as np
 import warnings
 
-# Patch für die numpy-Warnung in sweetviz
 if not hasattr(np, 'VisibleDeprecationWarning'):
     np.VisibleDeprecationWarning = DeprecationWarning
 
@@ -46,11 +44,9 @@ def generate_all_reports(original_df: pd.DataFrame, cleaned_df: pd.DataFrame, da
     """
     log.info(f"===== Starte Reporterstellung für: {dataset_name} =====")
     
-    # KORREKTUR: Definiere den Speicherpfad für die Berichte im Artefakt-Ordner
     REPORTS_DIR = os.path.join("artefacts", "data")
-    os.makedirs(REPORTS_DIR, exist_ok=True) # Erstelle den Ordner, falls er nicht existiert
+    os.makedirs(REPORTS_DIR, exist_ok=True) 
 
-    # Erstelle die Berichte im neuen Verzeichnis
     create_profiling_report(original_df, os.path.join(REPORTS_DIR, f"{dataset_name}_original.html"), f"Original Data: {dataset_name}", force_rebuild=force_rebuild)
     create_profiling_report(cleaned_df, os.path.join(REPORTS_DIR, f"{dataset_name}_cleaned.html"), f"Cleaned Data: {dataset_name}", force_rebuild=force_rebuild)
     create_sweetviz_report(original_df, cleaned_df, os.path.join(REPORTS_DIR, f"{dataset_name}_comparison.html"), force_rebuild=force_rebuild)

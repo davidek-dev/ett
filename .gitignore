@@ -4,3 +4,7 @@
 **/*cache*/
 .python-version
 data/
+models/
+*.joblib
+*.pkl
+*.env
