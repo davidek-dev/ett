@@ -68,7 +68,7 @@ def run_training_pipeline():
     model_classes_to_train = [
         LinearRegressionModel, 
         KNNRegressionModel, 
-        SupportVectorRegressionModel, 
+       # SupportVectorRegressionModel, 
         RandomForestRegressorModel, 
         XGBoostRegressorModel
     ]
