@@ -1,8 +1,12 @@
 *.csv
 .venv
 .out
-**/__pycache__/
-.pytest_cache/
 **/*cache*/
 .python-version
 data/
+models/
+*.joblib
+*.pkl
+*.env
+*node_modules/*
+package-lock.json

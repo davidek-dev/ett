@@ -1,23 +1,34 @@
 services:
-  sdgroup02:
-    image: sdgroup02
+  backend:
     build:
-      context: .
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ett-backend
+    env_file:
+      - .env
     ports:
-      - 5678:5678
+      - "8000:8000"
     volumes:
-      - reports:/app/data
-      - ./tests:/app/tests 
-      - ./utils:/app/utils  
+      - ./artefacts:/app/artefacts
+      - ./reports:/app/reports 
+    networks:
+      - ett-net
 
-  nginx:
-    image: nginx:alpine
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ett-frontend
     ports:
-      - "8080:80"
-    volumes:
-      - reports:/usr/share/nginx/html/
-      - ./index.html:/usr/share/nginx/html/index.html:ro  
+      - "${FRONTEND_PORT_MAPPING:-8080:80}"
+    networks:
+      - ett-net
+    depends_on:
+      - backend
 
-      
+networks:
+  ett-net:
+    driver: bridge
+
 volumes:
   reports:
