@@ -13,7 +13,7 @@ class Model(ABC):
     """
     def __init__(self, name, features, dataset_name):
         self.name = name
-        self.path = os.getcwd() + f"/models/{dataset_name}_{self.name}.pkl"
+        self.path = os.getcwd() + f"/artefacts/{dataset_name}_{self.name}.pkl"
         self.features = features
 
         log.info(f"Model initialized: {self.name}")

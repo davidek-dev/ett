@@ -1,55 +1,71 @@
 # --- Flags ---
 param (
     [switch]$NoOptuna,
-    [switch]$NoCache
+    [switch]$NoCache,
+    [switch]$Dev
 )
+Get-Job | Stop-Job -ErrorAction SilentlyContinue | Out-Null
+Get-Job | Remove-Job -ErrorAction SilentlyContinue | Out-Null
+Write-Host "Bereinige alte Hintergrund-Jobs..." -ForegroundColor Gray
 
 
-
-# --- Optuna-Flag ---
-if ($NoOptuna) {
-    Write-Host "Optuna-Optimierung wird deaktiviert. Stattdessen werden hardgecodete Parameter benutzt" -ForegroundColor Yellow
-    $env:USE_OPTUNA = "false"
+# --- Dev Mode ---
+if ($Dev) {
+    try {
+        Write-Host "--- STARTEN IM ENTWICKLUNGSMODUS ---" -ForegroundColor Magenta
+        $envContent = "USE_OPTUNA=true`nDEV_MODE=true`n"
+        if ($NoOptuna) { $envContent = "USE_OPTUNA=false`nDEV_MODE=true`n" }
+        Set-Content -Path ".env" -Value $envContent
+        Write-Host "'.env' Datei für die Entwicklung konfiguriert." -ForegroundColor Cyan
+        Write-Host "Starte den Backend-Container im Hintergrund..." -ForegroundColor Cyan
+        docker compose up -d --build backend
+        Write-Host "Starte den Vite-Entwicklungsserver im Hintergrund (http://localhost:5173)..." -ForegroundColor Cyan
+        Start-Job -ScriptBlock { 
+            Push-Location -Path ./frontend; 
+            npm run dev; 
+            Pop-Location 
+        } | Out-Null
+        Write-Host "Warte auf die Initialisierung der Dienste..." -ForegroundColor Gray
+        Start-Sleep -Seconds 5
+        Start-Process "http://localhost:5173"
+        Write-Host "Verbinde mit den Backend-Logs. Drücken Sie CTRL+C, um die gesamte Umgebung zu stoppen." -ForegroundColor Green
+        docker compose logs -f backend
+    }
+    finally {
+        Write-Host ""
+        Write-Host "--- CTRL+C erkannt. Schalte die Entwicklungsumgebung aus... ---" -ForegroundColor Yellow
+        Get-Job | Stop-Job -ErrorAction SilentlyContinue | Out-Null
+        Get-Job | Remove-Job -ErrorAction SilentlyContinue | Out-Null
+        Write-Host "Stoppe Docker container..."
+        docker compose down
+        Write-Host "--- Entwicklungsumgebung erfolgreich heruntergefahren. ---" -ForegroundColor Green
+    }
 } else {
-    Write-Host "Optuna-Optimierung aktiviert. Dies kann zu längerer Laufzeit führen" -ForegroundColor Green
-    $env:USE_OPTUNA = "true"
+    try {
+        Write-Host "--- START IM PRODUCTION MODUS ---" -ForegroundColor Green
+        $envContent = "USE_OPTUNA=true`nDEV_MODE=false`nFRONTEND_STAGE=prod`nFRONTEND_PORT_MAPPING=8080:80`n"
+        if ($NoOptuna) { $envContent = "USE_OPTUNA=false`nDEV_MODE=false`nFRONTEND_STAGE=prod`nFRONTEND_PORT_MAPPING=8080:80`n" }
+        Set-Content -Path ".env" -Value $envContent
+        Write-Host "'.env' Datei für die Produktion konfiguriert." -ForegroundColor Cyan
+        $composeArgs = @("-f", "compose.yaml")
+        if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) {
+            $composeArgs += "-f", "compose.gpu.yaml"
+        }
+        Write-Host "Aufbau und Start aller Docker-Container im Hintergrund..."
+        if ($NoCache) {
+            docker compose @composeArgs build --no-cache
+        }
+        docker compose @composeArgs up -d --build --remove-orphans --force-recreate
+        Write-Host "Warte auf die Initialisierung der Dienste..." -ForegroundColor Gray
+        Start-Sleep -Seconds 5
+        Start-Process "http://localhost:8080"
+        Write-Host "Verbinde mit den Logs. Drücken Sie CTRL+C, um alle Container zu stoppen." -ForegroundColor Green
+        docker compose @composeArgs logs -f
+    }
+    finally {
+        Write-Host ""
+        Write-Host "--- CTRL+C erkannt. Schalte die Container aus... ---" -ForegroundColor Yellow
+        docker compose down
+        Write-Host "--- Umgebung erfolgreich heruntergefahren. ---" -ForegroundColor Green
+    }
 }
-
-
-
-# --- GPU-Support ---
-$composeArgs = @("-f", "compose.yaml")
-$nvidiaSmiPath = Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue
-
-if ($null -ne $nvidiaSmiPath) {
-    Write-Host "NVIDIA GPU erkannt. :D Verwende GPU-Konfiguration." -ForegroundColor Green
-    $composeArgs += "-f", "compose.gpu.yaml"
-} else {
-    Write-Host "Keine NVIDIA GPU erkannt. :( Verwende Standard-CPU-Konfiguration." -ForegroundColor Yellow
-}
-
-Write-Host ""
-
-
-
-# --- no cache ---
-if ($NoCache) {
-    Write-Host "Baue Docker Container ohne Cache 1/2 ..." -ForegroundColor Yellow
-    docker compose @composeArgs build --no-cache
-    Write-Host "Starte Docker-Container 2/2 ..." -ForegroundColor Cyan
-    docker compose @composeArgs up -d --remove-orphans
-} else {
-    Write-Host "Starte und baue Docker-Container..." -ForegroundColor Cyan
-    docker compose @composeArgs up -d --build --remove-orphans
-}
-
-
-
-Write-Host ""
-Write-Host "Docker-Container wurde gestartet." -ForegroundColor Green
-Write-Host ""
-
-Write-Host "Öffne Frontend im Browser..." -ForegroundColor Cyan
-Start-Process "http://localhost:8080/"
-
-Write-Host "Skript abgeschlossen! Die Logs siehst du in Docker Desktop :)" -ForegroundColor Green
