@@ -16,25 +16,27 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: 192 33% 97%;
+  --foreground: 180 23% 3%;
+  --card: 192 33% 97%;
+  --card-foreground: 180 23% 3%;
+  --popover: 192 33% 97%;
+  --popover-foreground: 180 23% 3%;
+  --primary: 191 67% 52%;
+  --primary-foreground: 180 23% 3%;
+  --secondary: 15 91% 73%;
+  --secondary-foreground: 180 23% 3%;
+  --muted: 192 33% 20%;
+  --muted-foreground: 180 23% 70%;
+  --accent: 191 21% 61%;
+  --accent-foreground: 180 23% 3%;
+  --destructive: 0 85% 60%;
+  --destructive-foreground: 180 23% 3%;
+  --border: 192 33% 20%;
+  --input: 192 33% 20%;
+  --ring: 190 21% 40%;
+  --radius: 0.5rem;
+  
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -61,8 +63,7 @@ a:hover {
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
+
   min-width: 320px;
   min-height: 100vh;
 }
@@ -143,24 +144,25 @@ button:focus-visible {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: 192 33% 3%;
+  --foreground: 180 20% 97%;
+  --card: 192 33% 3%;
+  --card-foreground: 180 20% 97%;
+  --popover: 192 33% 3%;
+  --popover-foreground: 180 20% 97%;
+  --primary: 191 67% 48%;
+  --primary-foreground: 192 33% 3%;
+  --secondary: 15 91% 27%;
+  --secondary-foreground: 180 20% 97%;
+  --muted: 192 33% 80%;
+  --muted-foreground: 180 20% 97%;
+  --accent: 190 21% 39%;
+  --accent-foreground: 180 20% 97%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 180 22% 10%;
+  --border: 192 33% 60%;
+  --input: 192 33% 80%;
+  --ring: 190 21% 60%;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -177,10 +179,23 @@ button:focus-visible {
 }
 
 @layer base {
+  html {
+    height: 100%;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
   }
+   #root {
+    min-height: 100vh; /* #root soll ebenfalls die volle Höhe einnehmen */
+    display: flex;
+    flex-direction: column; /* Stellt korrekte Ausrichtung sicher, falls App später mehrere Kinder hätte */
+    align-items: center; /* Zentriert den Inhalt (ETT-Komponente) horizontal */
+    justify-content: center; /* Zentriert den Inhalt (ETT-Komponente) vertikal */
+    /* padding: 1rem; /* Optional: Fügt einen kleinen Abstand um den zentrierten Inhalt hinzu, damit er nicht die Bildschirmränder berührt */
+  }
 }
+
+

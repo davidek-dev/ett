@@ -1,4 +1,3 @@
-import './App.css'
 import ETT from './ETT.tsx'
 
 function App() {
