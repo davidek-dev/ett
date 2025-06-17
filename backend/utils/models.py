@@ -5,6 +5,7 @@ from utils.model import Model
 from utils.log import log
 
 from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score
 class LinearRegressionModel(Model):
     """
     Lineares Regressionsmodell zur Vorhersage der Reisezeit basierend auf den gegebenen Features.
@@ -77,6 +78,25 @@ class XGBoostRegressorModel(Model):
         self.use_optuna = use_optuna
         self.device = self.get_device()
         super().__init__(type(self).__name__, features, dataset_name)
+
+    def _metrics(self):
+        """
+        Specialized metrics calculation for XGBoost to handle DMatrix conversion.
+        """
+        dtest = xgb.DMatrix(self.features['test_scaled'])
+        self.predictions = self.model.predict(dtest)
+        self.mae = mean_absolute_error(self.features['target_test'], self.predictions)
+        self.r2 = r2_score(self.features['target_test'], self.predictions)
+        log.debug(f"Mean Absolute Error (MAE): {self.mae:.2f}")
+        log.debug(f"R-squared (R2): {self.r2:.2f}")
+        log.debug("--- Prediction Preview (first 5 test samples) ---")
+        preview_df = pd.DataFrame({
+            'Actual': self.features['target_test'].head().values,
+            'Predicted': self.predictions[:5]
+        })
+        preview_df['Difference'] = preview_df['Actual'] - preview_df['Predicted']
+        log.debug("\n" + preview_df.to_string())
+
 
     def get_device(self):
         try:

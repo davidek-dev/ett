@@ -5,3 +5,7 @@
 .python-version
 data/
 models/
+*.joblib
+*.pkl
+*.env
+*node_modules/*

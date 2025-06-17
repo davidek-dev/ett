@@ -10,3 +10,6 @@ scikit-learn
 xgboost
 optuna
 numpy
+fastapi
+uvicorn[standard]
+python-multipart
