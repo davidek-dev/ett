@@ -1,26 +1,26 @@
-
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: ett-backend
     env_file:
       - .env
-    networks:
-      - ett-net
+    ports:
+      - "8000:8000"
     volumes:
       - ./artefacts:/app/artefacts
+      - ./reports:/app/reports 
+    networks:
+      - ett-net
 
   frontend:
-    container_name: ett-frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      target: ${FRONTEND_STAGE:-prod}
+    container_name: ett-frontend
     ports:
       - "${FRONTEND_PORT_MAPPING:-8080:80}"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     networks:
       - ett-net
     depends_on:
@@ -29,3 +29,6 @@ services:
 networks:
   ett-net:
     driver: bridge
+
+volumes:
+  reports:
