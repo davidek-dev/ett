@@ -1,7 +1,7 @@
-
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import axios, { AxiosError } from 'axios';
+import { parse } from 'csv-parse/browser/esm'; 
 import {
   Table,
   TableBody,
@@ -10,41 +10,94 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-
+} from "@/components/ui/table";
 
 interface Prediction {
   estimated_travel_time: number;
   unit: string;
 }
 
+interface CsvTableProps {
+  headers: string[];
+  rows: string[][];
+}
+
+function CsvTable({ headers, rows }: CsvTableProps) {
+  return (
+    <div className="w-full mt-6">
+      <h3 className="text-xl font-bold mb-2">Vorschau der CSV-Daten</h3>
+      <Table>
+        <TableCaption>Dies ist eine Vorschau der ersten Zeilen Ihrer hochgeladenen Datei.</TableCaption>
+        <TableHeader>
+          <TableRow>
+            {headers.map((header, index) => (
+              <TableHead key={index}>{header}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, rowIndex) => (
+            <TableRow key={rowIndex}>
+              {row.map((cell, cellIndex) => (
+                <TableCell key={cellIndex}>{cell}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+
 function ETT() {
   const [file, setFile] = useState<File | null>(null);
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [tableHeaders, setTableHeaders] = useState<string[]>([]);
+  const [tableRows, setTableRows] = useState<string[][]>([]);
 
 
   const formatTravelTime = (totalMinutes: number): string => {
     if (totalMinutes < 0) {
       return "Ungültige Zeit";
     }
-
     const totalSeconds = Math.floor(totalMinutes * 60);
-    
     const hours = Math.floor(totalSeconds / 3600);
     const remainingSecondsAfterHours = totalSeconds % 3600;
     const minutes = Math.floor(remainingSecondsAfterHours / 60);
     const seconds = remainingSecondsAfterHours % 60; 
-
     return `${hours} Stunden, ${minutes} Minuten und ${seconds} Sekunden`;
   };
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles && acceptedFiles.length > 0) {
-        setFile(acceptedFiles[0]);
-        setPrediction(null);
-        setError('');
+      const selectedFile = acceptedFiles[0];
+      setFile(selectedFile);
+      setPrediction(null);
+      setError('');
+      setTableHeaders([]);
+      setTableRows([]);
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const fileContent = reader.result as string;
+        parse(fileContent, {}, (err, records) => {
+          if (err) {
+            setError(`Fehler beim Parsen der CSV-Datei: ${err.message}`);
+            return;
+          }
+          if (records && records.length > 0) {
+            setTableHeaders(records[0]); 
+            setTableRows(records.slice(1, 11)); 
+          }
+        });
+      };
+      reader.onerror = () => {
+        setError('Fehler beim Lesen der Datei.');
+      };
+      reader.readAsText(selectedFile);
     }
   }, []);
 
@@ -85,7 +138,7 @@ function ETT() {
   };
 
   return (
-    <div className="container mx-auto p-4 flex flex-col items-center gap-6 max-w-5xl w-full"> {/* Geändert */}
+    <div className="container mx-auto p-4 flex flex-col items-center gap-6 max-w-5xl w-full">
       <h2 className="text-3xl font-bold mb-4 text-center">Reisezeit-Vorhersage</h2>
       <p className="mb-4 text-center">Lade eine CSV-Datei mit den AES-Daaten hoch, um die voraussichtliche Reisezeit(ETT) zu berechnen.</p>
 
@@ -101,9 +154,9 @@ function ETT() {
         {loading ? <p className="m-0 text-lg">Verarbeite...</p> : <p className="m-0 text-lg">CSV-Datei hierher ziehen oder klicken, um sie auszuwählen</p>}
       </div>
 
-      {file && !loading && <p className="text-sm text-gray-300 text-center">Ausgewählte Datei: <strong className="text-white">{file.name}</strong></p>} {/* Sicherstellen, dass dies auch zentriert ist, falls nicht schon geschehen */}
+      {file && !loading && <p className="text-sm text-gray-300 text-center">Ausgewählte Datei: <strong className="text-white">{file.name}</strong></p>}
  
-       <button 
+      <button 
         onClick={handleSubmit} 
         disabled={loading || !file}
         className="rounded-lg border border-transparent px-6 py-3 text-lg font-medium bg-amber-100 cursor-pointer transition-colors duration-200 hover:border-blue-500 hover:bg-gray-600 disabled:bg-gray-800 disabled:border-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed"
@@ -129,25 +182,9 @@ function ETT() {
         </div>
       )}
 
-      <Table>
-        <TableCaption>Eine Liste Ihrer letzten Rechnungen.</TableCaption>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-[100px]">Rechnung</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Methode</TableHead>
-            <TableHead className="text-right">Betrag</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow>
-            <TableCell className="font-medium">INV001</TableCell>
-            <TableCell>Bezahlt</TableCell>
-            <TableCell>Kreditkarte</TableCell>
-            <TableCell className="text-right">250,00 €</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+      {tableHeaders.length > 0 && (
+        <CsvTable headers={tableHeaders} rows={tableRows} />
+      )}
     </div>
   );
 }
