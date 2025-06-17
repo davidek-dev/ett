@@ -1,4 +1,3 @@
-# Requirements to be installed in the container
 setuptools 
 debugpy
 colorlog
