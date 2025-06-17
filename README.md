@@ -6,7 +6,7 @@ Dieses Projekt nutzt Machine Learning zur Vorhersage der Estimated Time of Trave
 für die testreise.csv : darin ist eine reise von bremerhaven nach hamburg, die eine gesamte reisezeit von 9 Stunden und 30 Minuten haben sollte (Containerschiff mit 15.2 Knoten)
 WICHTIG: vor der Entwicklung muss einmalig ausgeführt werden:
 
-
+für frontend componenten: https://ui.shadcn.com/docs/
 
 cd frontend
 
