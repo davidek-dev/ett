@@ -29,14 +29,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Create a non-root user for security
 RUN adduser --system --group appuser
 
-# Copy the pre-built wheels from the builder stage
 COPY --from=builder /whl /whl
 RUN pip install --no-cache-dir /whl/* && rm -rf /whl
 
-# Copy the application code, Unzip data files and remove the archives
 COPY *.zip .
 RUN unzip -o felixstowe_rotterdam.zip && rm felixstowe_rotterdam.zip && \
     unzip -o bremerhaven_hamburg.zip && rm bremerhaven_hamburg.zip

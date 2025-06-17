@@ -19,14 +19,8 @@ def haversine_distance(start_lat, start_lon, end_lat, end_lon):
     return R * c
 
 def add_ml_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Fügt zusätzliche Features für ML-Algorithmen hinzu und stellt sicher,
-    dass alle benötigten Spalten vorhanden sind.
-    """
     log.info("Füge ML-Features hinzu...")
     df_copy = df.copy()
-
-    # --- Sicherheitschecks & Fallbacks für Testdaten ---
     required_cols = {
         'StartLatitude': 'Latitude',
         'StartLongitude': 'Longitude',
