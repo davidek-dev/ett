@@ -20,7 +20,6 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://ett-backend:8000', 
-       // rewrite: (path) => path.replace(/^\/api/, ''),
         secure: false,
         ws: true,
         changeOrigin: true,
