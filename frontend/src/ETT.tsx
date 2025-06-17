@@ -58,7 +58,6 @@ function ETT() {
   const [tableHeaders, setTableHeaders] = useState<string[]>([]);
   const [tableRows, setTableRows] = useState<string[][]>([]);
 
-
   const formatTravelTime = (totalMinutes: number): string => {
     if (totalMinutes < 0) {
       return "Ungültige Zeit";
@@ -94,9 +93,11 @@ function ETT() {
           }
         });
       };
+
       reader.onerror = () => {
         setError('Fehler beim Lesen der Datei.');
       };
+      
       reader.readAsText(selectedFile);
     }
   }, []);

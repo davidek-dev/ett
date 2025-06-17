@@ -36,7 +36,6 @@
   --input: 192 33% 20%;
   --ring: 190 21% 40%;
   --radius: 0.5rem;
-  
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -189,12 +188,11 @@ button:focus-visible {
     @apply bg-background text-foreground;
   }
    #root {
-    min-height: 100vh; /* #root soll ebenfalls die volle Höhe einnehmen */
+    min-height: 100vh;
     display: flex;
-    flex-direction: column; /* Stellt korrekte Ausrichtung sicher, falls App später mehrere Kinder hätte */
-    align-items: center; /* Zentriert den Inhalt (ETT-Komponente) horizontal */
-    justify-content: center; /* Zentriert den Inhalt (ETT-Komponente) vertikal */
-    /* padding: 1rem; /* Optional: Fügt einen kleinen Abstand um den zentrierten Inhalt hinzu, damit er nicht die Bildschirmränder berührt */
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
   }
 }
 

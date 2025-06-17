@@ -17,11 +17,9 @@ export default defineConfig({
   },
   
   server: {
-    // Add this port configuration to ensure Vite always uses 5173
     port: 5173,
     proxy: {
       '/api': {
-        // This MUST target localhost where the backend container's port is exposed
         target: 'http://localhost:8000', 
         secure: false,
         ws: true,
