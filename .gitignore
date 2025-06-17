@@ -8,3 +8,4 @@ models/
 *.joblib
 *.pkl
 *.env
+*node_modules/*
