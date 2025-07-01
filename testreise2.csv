@@ -1,0 +1,2 @@
+TripID,MMSI,StartLatitude,StartLongitude,StartTime,EndLatitude,EndLongitude,EndPort,ID,shiptype,Length,Breadth,Draught,Latitude,Longitude,SOG,COG,TH,Destination,Name,Callsign,AisSourcen
+39112,372482000,53.53,9.9,2016-01-24 00:08:57,53.53,9.9,BREMERHAVEN,434937105,71,277,41,15.4,53.53,9.9,0.2,2.9,116,HAMBURG,MSC FIAMMETTA,3EOUT,"SI,DAIS,kls,sth,7,1,72a"

@@ -1,0 +1,5 @@
+outs:
+- md5: a09342927e5d91fbe6a5fc172467bf9d
+  size: 120980577
+  hash: md5
+  path: bremerhaven_hamburg_evaluation.json

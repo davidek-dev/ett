@@ -1,4 +1,3 @@
-
 import numpy as np
 import pandas as pd
 from .log import log
@@ -21,26 +20,24 @@ def haversine_distance(start_lat, start_lon, end_lat, end_lon):
 def add_ml_features(df: pd.DataFrame) -> pd.DataFrame:
     log.info("Füge ML-Features hinzu...")
     df_copy = df.copy()
-    required_cols = {
-        'StartLatitude': 'Latitude',
-        'StartLongitude': 'Longitude',
-        'EndLatitude': 'Latitude',  
-        'EndLongitude': 'Longitude',
-        'EndTime': 'StartTime'  
-    }
+    
+    
+    # Prüfe direkt auf die benötigten Spalten
+    required_columns = ['StartLatitude', 'StartLongitude', 'EndLatitude', 'EndLongitude', 'Latitude', 'Longitude']
+    missing_cols = [col for col in required_columns if col not in df_copy.columns]
+    
+    if missing_cols:
+        raise KeyError(f"Fehlende Spalten: {missing_cols}")
 
-    for req_col, fallback_col in required_cols.items():
-        if req_col not in df_copy.columns:
-            if fallback_col in df_copy.columns:
-                log.warning(f"Spalte '{req_col}' fehlt. Erstelle sie aus '{fallback_col}'.")
-                df_copy[req_col] = df_copy[fallback_col]
-            else:
-                raise KeyError(f"Kritischer Fehler: Weder '{req_col}' noch die Fallback-Spalte '{fallback_col}' gefunden.")
+    # Konvertiere Zeitspalten
+    if 'StartTime' in df_copy.columns:
+        df_copy['StartTime'] = pd.to_datetime(df_copy['StartTime'], errors='coerce')
+    if 'EndTime' in df_copy.columns:
+        df_copy['EndTime'] = pd.to_datetime(df_copy['EndTime'], errors='coerce')
 
-    df_copy['StartTime'] = pd.to_datetime(df_copy['StartTime'], errors='coerce')
-    df_copy['EndTime'] = pd.to_datetime(df_copy['EndTime'], errors='coerce')
-
-    if 'StartLatitude' in df_copy and 'EndLatitude' in df_copy:
+    # Berechne Features
+    # Distance-Features
+    if all(col in df_copy.columns for col in ['StartLatitude', 'StartLongitude', 'EndLatitude', 'EndLongitude']):
         df_copy['Entfernung_km'] = haversine_distance(
             df_copy['StartLatitude'], df_copy['StartLongitude'],
             df_copy['EndLatitude'], df_copy['EndLongitude']
@@ -48,20 +45,41 @@ def add_ml_features(df: pd.DataFrame) -> pd.DataFrame:
         df_copy['Delta_Latitude'] = df_copy['EndLatitude'] - df_copy['StartLatitude']
         df_copy['Delta_Longitude'] = df_copy['EndLongitude'] - df_copy['StartLongitude']
         df_copy['Log_Entfernung'] = np.log1p(df_copy['Entfernung_km'])
+        log.info("Entfernungs-Features erstellt.")
 
-    if 'StartTime' in df_copy and 'EndTime' in df_copy:
-        duration_seconds = (df_copy['EndTime'] - df_copy['StartTime']).dt.total_seconds()
-        df_copy['Fahrtdauer_min'] = np.maximum(0, duration_seconds) / 60
-        
-        duration_hours = df_copy['Fahrtdauer_min'] / 60
-        df_copy['Durchschnittsgeschwindigkeit_kmh'] = df_copy.get('Entfernung_km', 0) / duration_hours.replace(0, np.nan)
-
-
-    if 'StartTime' in df_copy:
+    # Zeit-Features
+    if 'StartTime' in df_copy.columns:
         dt_series = df_copy['StartTime']
         df_copy['Startstunde'] = dt_series.dt.hour
         df_copy['Startwochentag'] = dt_series.dt.weekday
         df_copy['Startmonat'] = dt_series.dt.month
         log.info("Zeit-basierte Features erstellt.")
-        
+
+    # Berechne distance_to_target
+    df_copy['distance_to_target'] = haversine_distance(
+        df_copy['Latitude'], df_copy['Longitude'],
+        df_copy['EndLatitude'], df_copy['EndLongitude']
+    )
+    
+    # === NEUES JOURNEY PROGRESS FEATURE ===
+    # Fortschritt der Reise (0.0 = Start, 1.0 = Ziel)
+    df_copy['journey_progress'] = (
+        (df_copy['Entfernung_km'] - df_copy['distance_to_target']) / 
+        df_copy['Entfernung_km'].clip(lower=1)  # Verhindere Division durch 0
+    ).clip(0, 1)  # Begrenze auf 0-1 Range
+    
+    feature_cols = [
+        'Entfernung_km', 'distance_to_target',
+        'Startstunde', 'Startwochentag', 'Startmonat',
+        'Delta_Latitude', 'Delta_Longitude', 'Log_Entfernung' 
+    ]
+    
+    # NaN-Prüfung nur für Features, die auch existieren
+    existing_features = [col for col in feature_cols if col in df_copy.columns]
+    if existing_features:
+        nan_mask = df_copy[existing_features].isnull()
+        if nan_mask.any().any():
+            log.warning("NaN-Werte in Features gefunden und werden entfernt.")
+            df_copy = df_copy.dropna(subset=existing_features)
+
     return df_copy

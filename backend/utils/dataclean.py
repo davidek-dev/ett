@@ -68,16 +68,17 @@ def convert_data_types(df: pd.DataFrame) -> pd.DataFrame:
     Konvertiert Datentypen in die richtigen Formate.
     """
     df_conv = df.copy()
-    time_columns = ['StartTime', 'EndTime']
+    time_columns = ['StartTime', 'EndTime', 'time']
     for col in time_columns:
         if col in df_conv.columns:
             df_conv[col] = pd.to_datetime(df_conv[col], errors='coerce', yearfirst=True)
             
-    numeric_columns = ['Length', 'Breadth', 'Draught', 'SOG', 'StartLatitude', 'StartLongitude', 'EndLatitude', 'EndLongitude','Latitude','Longitude','TH','TripID','MMSI','ID', 'time']
+    numeric_columns = ['Length', 'Breadth', 'Draught', 'SOG', 'StartLatitude', 'StartLongitude', 'EndLatitude', 'EndLongitude','Latitude','Longitude','TH','TripID','MMSI','ID']
     for col in numeric_columns:
         if col in df_conv.columns:
             df_conv[col] = pd.to_numeric(df_conv[col], errors='coerce')
             
+    assert set(time_columns).isdisjoint(set(numeric_columns)), "Doppelte interpretation"
     return df_conv
 
 def remove_anomalies(df: pd.DataFrame, contamination: float = 0.01) -> pd.DataFrame:

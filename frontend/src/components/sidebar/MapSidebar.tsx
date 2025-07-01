@@ -1,0 +1,353 @@
+import { Toggle } from "@/components/ui/toggle";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import * as turf from "@turf/turf";
+import type { ShipData } from "@/types";
+import routeHamburgBremerhaven from "../../assets/route-hh-bhv.json";
+import routeRotterdamFelixstowe from "../../assets/route-rtm-flx.json";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import BlobBackground from "../BlobBackground";
+import { Separator } from "@/components/ui/separator";
+import { SiteHeader } from "./SiteHeader";
+import shipTypeData from "../../assets/shiptypes.json";
+
+interface AppSidebarProps {
+  shipData?: ShipData[];
+  prediction?: { total: number; remaining: number };
+  isSeaMapVisible: boolean;
+  setIsSeaMapVisible: (value: boolean) => void;
+}
+
+const getShipTypeDetails = (typeNumber: number | undefined) => {
+  if (typeNumber === undefined || typeNumber === null) {
+    return null;
+  }
+
+  for (const typeInfo of shipTypeData.aisShipTypes) {
+    const { typeNumberRange } = typeInfo;
+    if (typeNumberRange.includes("-")) {
+      const [start, end] = typeNumberRange.split("-").map(Number);
+      if (typeNumber >= start && typeNumber <= end) {
+        return typeInfo;
+      }
+    } else if (Number(typeNumberRange) === typeNumber) {
+      return typeInfo;
+    }
+  }
+
+  return null;
+};
+
+export function AppSidebar({
+  shipData,
+  prediction,
+  isSeaMapVisible,
+  setIsSeaMapVisible,
+}: AppSidebarProps) {
+  const routeInfo = shipData?.[0];
+  const routeName = routeInfo?.routeLabel;
+  const displayLabel = `Calculation Details for Route: ${routeName || "N/A"}`;
+
+  let coveredDistance = 0;
+  let remainingDistance = 0;
+  let totalDistance = 0;
+
+  const routeGeoJson =
+    routeName === "Felixstowe–Rotterdam"
+      ? routeRotterdamFelixstowe
+      : routeName === "Bremerhaven–Hamburg"
+      ? routeHamburgBremerhaven
+      : null;
+
+  if (routeGeoJson && shipData && shipData.length > 0) {
+    const lastShipPoint = [
+      Number(shipData[shipData.length - 1].lon),
+      Number(shipData[shipData.length - 1].lat),
+    ];
+    const routeLine = turf.lineString(routeGeoJson.geometry.coordinates);
+    const nearest = turf.nearestPointOnLine(routeLine, lastShipPoint);
+    const startPoint = routeGeoJson.geometry.coordinates[0];
+    const endPoint =
+      routeGeoJson.geometry.coordinates[
+        routeGeoJson.geometry.coordinates.length - 1
+      ];
+
+    const coveredLine = turf.lineSlice(
+      startPoint,
+      nearest.geometry.coordinates,
+      routeLine
+    );
+    coveredDistance = turf.length(coveredLine, { units: "kilometers" });
+
+    const remainingLine = turf.lineSlice(
+      nearest.geometry.coordinates,
+      endPoint,
+      routeLine
+    );
+    remainingDistance = turf.length(remainingLine, { units: "kilometers" });
+    totalDistance = turf.length(
+      turf.lineString(routeGeoJson.geometry.coordinates),
+      { units: "kilometers" }
+    );
+  }
+
+  const formatTime = (totalMinutes: number) => {
+    if (isNaN(totalMinutes) || totalMinutes < 0) return "-";
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = Math.round(totalMinutes % 60);
+    return `${hours}h ${minutes}m`;
+  };
+
+  const shipTypeDetails = getShipTypeDetails(
+    routeInfo?.shiptype !== undefined && routeInfo?.shiptype !== null
+      ? Number(routeInfo.shiptype)
+      : undefined
+  );
+
+  const currentShipPosition =
+    shipData && shipData.length > 0
+      ? {
+          Latitude: Number(shipData[shipData.length - 1].lat),
+          Longitude: Number(shipData[shipData.length - 1].lon),
+        }
+      : null;
+
+  return (
+    <Sidebar>
+      <SidebarContent className="flex h-full flex-col">
+        <SiteHeader />
+
+        <div className="flex-1 overflow-y-auto">
+          {!shipData || shipData.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-4 text-center h-full">
+              <h3 className="mb-2 text-lg font-semibold">No Data Available</h3>
+              <p className="text-muted-foreground text-sm">
+                Upload a CSV file on the homepage to see route details.
+              </p>
+            </div>
+          ) : (
+            <SidebarGroup>
+              {prediction && (
+                <>
+                  <SidebarGroupLabel>{displayLabel}</SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <div className="space-y-2 p-4 text-sm">
+                      <div className="flex justify-between">
+                        <span>ETA total:</span>
+                        <span className="font-medium">
+                          {prediction ? formatTime(prediction.total) : "-"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <span>ETA remaining:</span>
+                        <span className="font-medium">
+                          {prediction ? formatTime(prediction.remaining) : "-"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <span>Strecke zurückgelegt:</span>
+                        <span className="font-medium">
+                          {coveredDistance.toFixed(2)} km
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <span>Strecke verbleibend:</span>
+                        <span className="font-medium">
+                          {remainingDistance.toFixed(2)} km
+                        </span>
+                      </div>
+                    </div>
+                    <Separator className="my-4" />
+                  </SidebarGroupContent>
+                </>
+              )}
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <Toggle
+                    pressed={isSeaMapVisible}
+                    onPressedChange={setIsSeaMapVisible}
+                    aria-label="Toggle Sea Map Overlay"
+                    className="h-15 w-full space-y-4 gap-2 rounded-lg p-4"
+                  >
+                    Sea Map Overlay
+                  </Toggle>
+                </SidebarMenuItem>
+              </SidebarMenu>
+              <Separator className="my-4" />
+
+              <SidebarGroupLabel>Ship Details</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <div className="space-y-2 p-4 text-sm">
+                  {routeInfo ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Name:</span>
+                        <span className="font-medium">
+                          {routeInfo.Name ?? "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>MMSI:</span>
+                        <span className="font-medium">
+                          {routeInfo.MMSI ?? "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Callsign:</span>
+                        <span className="font-medium">
+                          {routeInfo.Callsign ?? "-"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <span>Length:</span>
+                        <span className="font-medium">
+                          {routeInfo.Length ? `${routeInfo.Length}m` : "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Breadth:</span>
+                        <span className="font-medium">
+                          {routeInfo.Breadth ? `${routeInfo.Breadth}m` : "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Draught:</span>
+                        <span className="font-medium">
+                          {routeInfo.Draught ? `${routeInfo.Draught}m` : "-"}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p>No ship details available.</p>
+                  )}
+                </div>
+                <Separator className="my-4" />
+              </SidebarGroupContent>
+              <SidebarGroupLabel>Ship Type</SidebarGroupLabel>
+              <SidebarGroupContent>
+                {" "}
+                <div className="space-y-2 p-4 text-sm">
+                  {routeInfo ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Ship Type:</span>
+                        <span className="font-medium">
+                          {shipTypeDetails?.typeName ??
+                            routeInfo.shiptype ??
+                            "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Type Summary:</span>
+                        <span className="font-medium">
+                          {shipTypeDetails?.aisTypeSummary ?? "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Type ID:</span>
+                        <span className="font-medium">
+                          {routeInfo.shiptype ? `${routeInfo.shiptype}` : "-"}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p>No ship details available.</p>
+                  )}
+                </div>
+                <Separator className="my-4" />
+              </SidebarGroupContent>
+              <SidebarGroupLabel>Route Details</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <div className="space-y-2 p-4 text-sm">
+                  {routeInfo && currentShipPosition ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Start Port:</span>
+                        <span className="font-medium ">
+                          {routeInfo.StartPort ?? "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>End Port:</span>
+                        <span className="font-medium ">
+                          {routeInfo.EndPort ?? "-"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Total Distance:</span>
+                        <span className="font-medium">
+                          {totalDistance > 0
+                            ? `${totalDistance.toFixed(2)} km`
+                            : "-"}
+                        </span>
+                      </div>
+                      <div className="flex  justify-between">
+                        <span>Start Coords:</span>
+                        <span className="font-mono text-xs">
+                          {routeInfo.StartLatitude?.toFixed(4)},{" "}
+                          {routeInfo.StartLongitude?.toFixed(4)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>End Coords:</span>
+                        <span className="font-mono text-xs">
+                          {routeInfo.EndLatitude?.toFixed(4)},{" "}
+                          {routeInfo.EndLongitude?.toFixed(4)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Current Coords:</span>
+                        <span className="font-mono text-xs">
+                          {currentShipPosition.Latitude?.toFixed(4)},{" "}
+                          {currentShipPosition.Longitude?.toFixed(4)}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p>No route details available.</p>
+                  )}
+                </div>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+        </div>
+
+        <SidebarFooter className="mt-auto -translate-y-[90px] border-t border-border p-4 space-y-4">
+          <Link to="/" className="block w-full">
+            <Button
+              variant="outline"
+              className="h-20 w-full text-lg font-light"
+            >
+              Back to Home
+            </Button>
+          </Link>
+
+          {prediction && (
+            <Link
+              to="/ensemble"
+              className="relative block h-20 w-full overflow-hidden rounded-lg shadow-2xl shadow-accent/80"
+            >
+              <BlobBackground />
+              <div className="flex h-full w-full cursor-pointer items-center justify-center text-center backdrop-blur-lg transition-colors duration-300 hover:bg-primary/10">
+                <p className="m-0 text-lg font-thin">View Ensemble Metrics</p>
+              </div>
+            </Link>
+          )}
+        </SidebarFooter>
+      </SidebarContent>
+    </Sidebar>
+  );
+}

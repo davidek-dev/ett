@@ -44,8 +44,7 @@ def generate_all_reports(original_df: pd.DataFrame, cleaned_df: pd.DataFrame, da
     Steuert die Erstellung aller Datenanalyse-Berichte.
     """
     log.info(f"===== Starte Reporterstellung für: {dataset_name} =====")
-    REPORTS_DIR = os.path.join("artefacts", "data")
-    os.makedirs(REPORTS_DIR, exist_ok=True) 
+    REPORTS_DIR = "reports"
 
     create_profiling_report(original_df, os.path.join(REPORTS_DIR, f"{dataset_name}_original.html"), f"Original Data: {dataset_name}", force_rebuild=force_rebuild)
     create_profiling_report(cleaned_df, os.path.join(REPORTS_DIR, f"{dataset_name}_cleaned.html"), f"Cleaned Data: {dataset_name}", force_rebuild=force_rebuild)

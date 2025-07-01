@@ -9,6 +9,37 @@ Get-Job | Remove-Job -ErrorAction SilentlyContinue | Out-Null
 Write-Host "Bereinige alte Hintergrund-Jobs..." -ForegroundColor Gray
 
 
+# --- Python venv für tools ---
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Host "Python ist nicht installiert oder nicht im PATH gefunden." -ForegroundColor Red
+}
+
+if (-not (Test-Path -Path ".venv")) {
+    Write-Host "Erstelle Python venv für Tools..." -ForegroundColor Cyan
+    python -m venv .venv
+    Write-Host "Aktiviere Python venv..." -ForegroundColor Cyan
+    .\.venv\Scripts\Activate.ps1
+    Write-Host "Installiere Abhängigkeiten..." -ForegroundColor Cyan
+    pip install --upgrade pip
+    pip install dvc[ssh]
+}
+
+.\.venv\Scripts\Activate.ps1
+
+$sshKeyPath = "$env:USERPROFILE\\.ssh\\id_dvc"
+if (-not (Test-Path -Path $sshKeyPath)) {
+    $sshDir = "$env:USERPROFILE\\.ssh"
+    if (-not (Test-Path -Path $sshDir)) {
+        New-Item -ItemType Directory -Path $sshDir | Out-Null
+    }
+    Write-Host "SSH-Schlüssel für DVC nicht gefunden. Erstelle neuen Schlüssel..." -ForegroundColor Yellow
+    ssh-keygen -t ed25519 -f $sshKeyPath -N ""
+    Write-Host "SSH-Schlüssel erstellt. Bitte gebe folgenden Schlüssel an lennart für DVC-Zugriff weiter." -ForegroundColor Cyan
+    Write-Host "Öffentlicher Schlüssel:" -ForegroundColor Cyan
+    Get-Content -Path "$sshKeyPath.pub"
+}
+
+
 # --- Dev Mode ---
 if ($Dev) {
     try {
@@ -18,7 +49,7 @@ if ($Dev) {
         Set-Content -Path ".env" -Value $envContent
         Write-Host "'.env' Datei für die Entwicklung konfiguriert." -ForegroundColor Cyan
         Write-Host "Starte den Backend-Container im Hintergrund..." -ForegroundColor Cyan
-        docker compose up -d --build backend
+        docker compose up backend frontend -d --build backend
         Write-Host "Starte den Vite-Entwicklungsserver im Hintergrund (http://localhost:5173)..." -ForegroundColor Cyan
         Start-Job -ScriptBlock { 
             Push-Location -Path ./frontend; 
@@ -55,7 +86,7 @@ if ($Dev) {
         if ($NoCache) {
             docker compose @composeArgs build --no-cache
         }
-        docker compose @composeArgs up -d --build --remove-orphans --force-recreate
+        docker compose @composeArgs up backend frontend -d --build --remove-orphans --force-recreate
         Write-Host "Warte auf die Initialisierung der Dienste..." -ForegroundColor Gray
         Start-Sleep -Seconds 5
         Start-Process "http://localhost:8080"

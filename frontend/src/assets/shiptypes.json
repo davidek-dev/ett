@@ -1,0 +1,586 @@
+{
+  "aisShipTypes": [
+    {
+      "typeNumberRange": "10-19",
+      "typeName": "Reserved",
+      "aisTypeSummary": "Unspecified",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "20-28",
+      "typeName": "Wing In Grnd",
+      "aisTypeSummary": "Wing in Grnd",
+      "vesselTypes": [
+        "Wing In Ground Effect Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "29",
+      "typeName": "SAR Aircraft",
+      "aisTypeSummary": "Search and Rescue",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "30",
+      "typeName": "Fishing",
+      "aisTypeSummary": "Fishing",
+      "vesselTypes": [
+        "Fishing Vessel",
+        "Trawler",
+        "Fishery Protection/Research",
+        "Fish Carrier",
+        "Fish Factory",
+        "Factory Trawler",
+        "Fish Storage Barge",
+        "Fishery Research Vessel",
+        "Fishery Patrol Vessel",
+        "Fishery Support Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "31-32",
+      "typeName": "Tug",
+      "aisTypeSummary": "Tug",
+      "vesselTypes": [
+        "Towing Vessel",
+        "Tug/Tender",
+        "Tug/Supply Vessel",
+        "Tug/Fire Fighting Vessel",
+        "Tug",
+        "Tug/Pilot Ship",
+        "Anchor Handling Salvage Tug",
+        "Towing/Pushing",
+        "Tug/Ice Breaker",
+        "Tractor Tug",
+        "Tug/Support",
+        "Articulated Pusher Tug"
+      ]
+    },
+    {
+      "typeNumberRange": "33",
+      "typeName": "Dredger",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Suction Hopper Dredger",
+        "Dredger",
+        "Drill Ship",
+        "Grab Hopper Dredger",
+        "Grab Dredger",
+        "Sand Suction Dredger",
+        "Hopper Dredger",
+        "Cutter Suction Dredger",
+        "Cutter Suction Hopper Dredger",
+        "Suction Dredger",
+        "Bucket Dredger",
+        "Trailing Suction Hopper Dredge",
+        "Trailing Suction Dredger",
+        "Inland Dredger",
+        "Drilling Jack Up",
+        "Bucket Ladder Dredger",
+        "Drill Barge",
+        "Bucket Hopper Dredger",
+        "Bucket Dredger Pontoon",
+        "Bucket Wheel Suction Dredger",
+        "Dredging Pontoon",
+        "Backhoe Dredger",
+        "Suction Dredger Pontoon",
+        "Water Jet Dredging Pontoon",
+        "Grab Dredger Pontoon",
+        "Kelp Dredger"
+      ]
+    },
+    {
+      "typeNumberRange": "34",
+      "typeName": "Dive Vessel",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Diving Support Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "35",
+      "typeName": "Military Ops",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Naval/Naval Auxiliary Vessel",
+        "Naval Auxiliary Tug",
+        "Logistics Naval Vessel",
+        "Mine Hunter",
+        "Minesweeper",
+        "Combat Vessel",
+        "Command Vessel",
+        "Naval Salvage Vessel",
+        "Torpedo Recovery Vessel",
+        "Naval Research Vessel",
+        "Naval Patrol Vessel",
+        "Troopship",
+        "Radar Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "36",
+      "typeName": "Sailing Vessel",
+      "aisTypeSummary": "Sailing Vessel",
+      "vesselTypes": [
+        "Sailing Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "37",
+      "typeName": "Pleasure Craft",
+      "aisTypeSummary": "Pleasure Craft",
+      "vesselTypes": [
+        "Yacht",
+        "Museum Ship",
+        "Exhibition Ship",
+        "Floating Hotel/Restaurant",
+        "Theatre Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "38-39",
+      "typeName": "Reserved",
+      "aisTypeSummary": "Unspecified",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "40-49",
+      "typeName": "High-Speed Craft",
+      "aisTypeSummary": "High-Speed Craft",
+      "vesselTypes": [
+        "Hydrofoil",
+        "Hovercraft"
+      ]
+    },
+    {
+      "typeNumberRange": "50",
+      "typeName": "Pilot Vessel",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "51",
+      "typeName": "SAR",
+      "aisTypeSummary": "Search and Rescue",
+      "vesselTypes": [
+        "Salvage/Rescue Vessel",
+        "Offshore Safety Vessel",
+        "Standby Safety Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "52",
+      "typeName": "Tug",
+      "aisTypeSummary": "Tug",
+      "vesselTypes": [
+        "Icebreaker",
+        "Inland Tug",
+        "Pusher Tug"
+      ]
+    },
+    {
+      "typeNumberRange": "53",
+      "typeName": "Port Tender",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Tender",
+        "Crew Boat",
+        "Pilot Ship",
+        "Supply Tender"
+      ]
+    },
+    {
+      "typeNumberRange": "54",
+      "typeName": "Anti-Pollution",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Pollution Control Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "55",
+      "typeName": "Law Enforce",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Patrol Vessel"
+      ]
+    },
+    {
+      "typeNumberRange": "56-57",
+      "typeName": "Local Vessel",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "58",
+      "typeName": "Medical Trans",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Hospital Ship"
+      ]
+    },
+    {
+      "typeNumberRange": "59",
+      "typeName": "Special Craft",
+      "aisTypeSummary": "Special Craft",
+      "vesselTypes": [
+        "Multi Purpose Offshore Vessel",
+        "Barge Carrier",
+        "Heavy Lift Vessel",
+        "Special Vessel",
+        "Maintenance Vessel",
+        "Pipe Layer",
+        "Waste Disposal Vessel",
+        "Supply Vessel",
+        "Training Ship",
+        "Floating Storage/Production",
+        "Radio Ship",
+        "Research/Survey Vessel",
+        "Repair Ship",
+        "Support Vessel",
+        "Fire Fighting Tractor Tug",
+        "Landing Craft",
+        "Floating Crane",
+        "Fire Fighting/Supply Vessel",
+        "Whaler",
+        "Multi-Purpose Vessel",
+        "Tank-Cleaning Vessel",
+        "Mining Vessel",
+        "Fire Fighting Vessel",
+        "Paddle Ship",
+        "Anchor Handling Vessel",
+        "Nuclear Fuel Carrier",
+        "Sludge Carrier",
+        "Whale Factory",
+        "Utility Vessel",
+        "Work Vessel",
+        "Platform",
+        "Mission Ship",
+        "Buoy-Laying Vessel",
+        "Well Stimulation Vessel",
+        "Motor Hopper",
+        "Cable Layer",
+        "Anchor Handling/Fire Fighting",
+        "Crane Ship",
+        "Inland Supply Vessel",
+        "Offshore Supply Ship",
+        "Trenching Support Vessel",
+        "Offshore Construction Jack Up",
+        "Pile Driving Vessel",
+        "Replenishment Vessel",
+        "Construction Support Vessel",
+        "Pipelay Crane Vessel",
+        "Crane Barge",
+        "Work Pontoon",
+        "Production Testing Vessel",
+        "Floating Sheerleg",
+        "Mooring Vessel",
+        "Diving Support Platform",
+        "Support Jack Up",
+        "Sealer",
+        "Trans Shipment Vessel",
+        "Floating Linkspan",
+        "Crane Jack Up",
+        "Pumping Platform",
+        "Air Cushion Vessel",
+        "Power Station Vessel",
+        "Supply Jack Up",
+        "Radar Platform",
+        "Jacket Launching Pontoon",
+        "Pipe Layer Platform",
+        "Pipe Burying Vessel",
+        "Air Cushion Patrol Vessel",
+        "Air Cushion Work Vessel",
+        "Pearl Shells Carrier",
+        "Steam Supply Pontoon",
+        "Incinerator",
+        "Jack Up Barge",
+        "Desalination Pontoon",
+        "Grain Elevating Pontoon"
+      ]
+    },
+    {
+      "typeNumberRange": "60-69",
+      "typeName": "Passenger",
+      "aisTypeSummary": "Passenger",
+      "vesselTypes": [
+        "Passengers Ship",
+        "Inland Passengers Ship",
+        "Inland Ferry",
+        "Floating Hotel",
+        "Ferry",
+        "Ro-Ro/Passenger Ship",
+        "Accommodation Ship",
+        "Accommodation Barge",
+        "Accommodation Jack Up",
+        "Accommodation Vessel",
+        "Passengers Landing Craft",
+        "Houseboat",
+        "Accommodation Platform",
+        "Air Cushion Passenger Ship",
+        "Air Cushion Ro-Ro/Passenger Sh"
+      ]
+    },
+    {
+      "typeNumberRange": "70-79",
+      "typeName": "Cargo",
+      "aisTypeSummary": "Cargo",
+      "vesselTypes": [
+        "Passenger/Cargo Ship",
+        "Livestock Carrier",
+        "Bulk Carrier",
+        "Ore Carrier",
+        "General Cargo",
+        "Wood Chips Carrier",
+        "Container Ship",
+        "Ro-Ro Cargo",
+        "Reefer",
+        "Heavy Load Carrier",
+        "Barge",
+        "Ro-Ro/Container Carrier",
+        "Inland Cargo",
+        "Cement Carrier",
+        "Reefer/Containership",
+        "Vegetable/Animal Oil Tanker",
+        "Obo Carrier",
+        "Vehicles Carrier",
+        "Inland Ro-Ro Cargo Ship",
+        "Rail/Vehicles Carrier",
+        "Pallet Carrier",
+        "Cargo Barge",
+        "Hopper Barge",
+        "Deck Cargo Ship",
+        "Cargo/Containership",
+        "Aggregates Carrier",
+        "Limestone Carrier",
+        "Ore/Oil Carrier",
+        "Self Discharging Bulk Carrier",
+        "Deck Cargo Pontoon",
+        "Bulk Carrier With Vehicle Deck",
+        "Pipe Carrier",
+        "Cement Barge",
+        "Stone Carrier",
+        "Bulk Storage Barge",
+        "Aggregates Barge",
+        "Timber Carrier",
+        "Bulker",
+        "Trans Shipment Barge",
+        "Powder Carrier",
+        "Cabu Carrier",
+        "Vehicle Carrier",
+        "Cargo"
+      ]
+    },
+    {
+      "typeNumberRange": "71",
+      "typeName": "Cargo - Hazard X (Major)",
+      "aisTypeSummary": "Cargo",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "72",
+      "typeName": "Cargo - Hazard Y",
+      "aisTypeSummary": "Cargo",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "73",
+      "typeName": "Cargo - Hazard Z (Minor)",
+      "aisTypeSummary": "Cargo",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "74",
+      "typeName": "Cargo - Hazard OS (Recognizable)",
+      "aisTypeSummary": "Cargo",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "80-89",
+      "typeName": "Tanker",
+      "aisTypeSummary": "Tanker",
+      "vesselTypes": [
+        "Tanker",
+        "Asphalt/Bitumen Tanker",
+        "Chemical Tanker",
+        "Crude Oil Tanker",
+        "Inland Tanker",
+        "Fruit Juice Tanker",
+        "Bunkering Tanker",
+        "Wine Tanker",
+        "Oil Products Tanker",
+        "Oil/Chemical Tanker",
+        "Water Tanker",
+        "Tank Barge",
+        "Edible Oil Tanker",
+        "Lpg/Chemical Tanker",
+        "Shuttle Tanker",
+        "Co2 Tanker"
+      ]
+    },
+    {
+      "typeNumberRange": "81",
+      "typeName": "Tanker - Hazard A (Major)",
+      "aisTypeSummary": "Tanker",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "82",
+      "typeName": "Tanker - Hazard B",
+      "aisTypeSummary": "Tanker",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "83",
+      "typeName": "Tanker - Hazard C (Minor)",
+      "aisTypeSummary": "Tanker",
+      "vesselTypes": []
+    },
+    {
+      "typeNumberRange": "84",
+      "typeName": "Tanker - Hazard D (Recognizable)",
+      "aisTypeSummary": "Tanker",
+      "vesselTypes": [
+        "Lng Tanker",
+        "Lpg Tanker",
+        "Gas Carrier"
+      ]
+    },
+    {
+      "typeNumberRange": "90-99",
+      "typeName": "Other",
+      "aisTypeSummary": "Other",
+      "vesselTypes": []
+    }
+  ],
+  "marineTrafficApiTypes": [
+    {
+      "id": 100,
+      "shiptype": "Navigation Aid"
+    },
+    {
+      "id": 101,
+      "shiptype": "Reference Point"
+    },
+    {
+      "id": 102,
+      "shiptype": "RACON"
+    },
+    {
+      "id": 103,
+      "shiptype": "OffShore Structure"
+    },
+    {
+      "id": 104,
+      "shiptype": "Spare"
+    },
+    {
+      "id": 105,
+      "shiptype": "Light, without Sectors"
+    },
+    {
+      "id": 106,
+      "shiptype": "Light, with Sectors"
+    },
+    {
+      "id": 107,
+      "shiptype": "Leading Light Front"
+    },
+    {
+      "id": 108,
+      "shiptype": "Leading Light Rear"
+    },
+    {
+      "id": 109,
+      "shiptype": "Beacon, Cardinal N"
+    },
+    {
+      "id": 110,
+      "shiptype": "Beacon, Cardinal E"
+    },
+    {
+      "id": 111,
+      "shiptype": "Beacon, Cardinal S"
+    },
+    {
+      "id": 112,
+      "shiptype": "Beacon, Cardinal W"
+    },
+    {
+      "id": 113,
+      "shiptype": "Beacon, Port Hand"
+    },
+    {
+      "id": 114,
+      "shiptype": "Beacon, Starboard Hand"
+    },
+    {
+      "id": 115,
+      "shiptype": "Beacon, Preferred Channel Port hand"
+    },
+    {
+      "id": 116,
+      "shiptype": "Beacon, Preferred Channel Starboard hand"
+    },
+    {
+      "id": 117,
+      "shiptype": "Beacon, Isolated danger"
+    },
+    {
+      "id": 118,
+      "shiptype": "Beacon, Safe Water"
+    },
+    {
+      "id": 119,
+      "shiptype": "Beacon, Special Mark"
+    },
+    {
+      "id": 120,
+      "shiptype": "Cardinal Mark N"
+    },
+    {
+      "id": 121,
+      "shiptype": "Cardinal Mark E"
+    },
+    {
+      "id": 122,
+      "shiptype": "Cardinal Mark S"
+    },
+    {
+      "id": 123,
+      "shiptype": "Cardinal Mark W"
+    },
+    {
+      "id": 124,
+      "shiptype": "Port Hand Mark"
+    },
+    {
+      "id": 125,
+      "shiptype": "Starboard Hand Mark"
+    },
+    {
+      "id": 126,
+      "shiptype": "Preferred Channel Port Hand"
+    },
+    {
+      "id": 127,
+      "shiptype": "Preferred Channel Starboard Hand"
+    },
+    {
+      "id": 128,
+      "shiptype": "Isolated Danger"
+    },
+    {
+      "id": 129,
+      "shiptype": "Safe Water"
+    },
+    {
+      "id": 130,
+      "shiptype": "Manned VTS"
+    },
+    {
+      "id": 131,
+      "shiptype": "Light Vessel"
+    }
+  ]
+}

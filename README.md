@@ -14,9 +14,7 @@ cd frontend
 
 npm install
 
-Dieses Projekt nutzt Machine Learning zur Vorhersage der Estimated Time of Travel (ETT) basierend auf AIS-Daten und visualisiert die Ergebnisse sowie die verarbeiteten Daten in einer benutzerfreundlichen interaktiven Weboberfläche.
 
-TODO: Abschnitt "Badges" mit CodeCoverage.io Badge
 
 
 danach kann wieder 
@@ -48,17 +46,40 @@ TODO: Abschnitt "Badges" mit CodeCoverage.io Badge
 - Docker (Desktop) bzw. Docker Compose für die Containerisierung der Anwendung.
 - Git zum Klonen des Repositories.
 - Browser (z.B. Chrome, Firefox) zur Anzeige der Webanwendung.
+- **Stadia Maps API Key** für die Kartendarstellung (kostenlos registrierbar)
 
 ## 🚀 Quickstart
+
+**Wichtig: Vor dem ersten Start müssen die Umgebungsvariablen konfiguriert werden:**
+
+### 1. Umgebungsvariablen einrichten:
+```bash
+# Kopiere die Beispiel-Konfiguration
+cp frontend/.env.example frontend/.env.local
+
+# Bearbeite die .env.local Datei und trage deinen Stadia Maps API Key ein
+# Registrierung kostenlos unter: https://stadiamaps.com/
+```
+
+### 2. Frontend Dependencies installieren (einmalig):
+```bash
+cd frontend
+npm install
+cd ..
+```
+
 Der erste Docker build dauert je nach Hardware 2-10 Minuten.
 Die erste Report-Erstellung benötigt je nach Hardware 5-25 Minuten. (45 auf einem Raspberry Pi 4)
-### Linux/MacOS:
+
+### 3. Anwendung starten:
+
+#### Linux/MacOS:
 ```bash
 git clone https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git
 cd group02
 ./start.sh # Build and run docker container
 ```
-### Windows:
+#### Windows:
 Docker Desktop (im Hintergrund offen) und Git müssen installiert sein. Danach kann das Projekt über die PowerShell gestartet werden:
 ```bash
 git clone https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02.git
@@ -189,6 +210,7 @@ Deshalb wird ein Tool benötigt, welches auf Grundlage historischer AIS Daten zu
 
 
 ## 🐛 Common issues
+
 ### Problem: Docker Container startet nicht oder bricht mit Fehlern ab.
 
 - Überprüfe die Docker-Logs für spezifische Fehlermeldungen (docker logs <container_name_or_id>).
@@ -216,3 +238,10 @@ Deshalb wird ein Tool benötigt, welches auf Grundlage historischer AIS Daten zu
 - Überprüfe die Systemauslastung (CPU, RAM, Festplatten-I/O). Ggf. Docker mehr Ressourcen zuweisen.
 
 - Für Entwicklungszwecke: Erwäge, mit einem kleineren Subset der Daten zu arbeiten, um Iterationszeiten zu verkürzen.
+
+### Problem: "VITE_STADIA_API_KEY ist nicht definiert" oder Karten werden nicht angezeigt
+
+- Stelle sicher, dass die `.env.local` Datei im `frontend/` Ordner existiert und einen gültigen API Key enthält.
+- Überprüfe, dass der API Key von Stadia Maps korrekt kopiert wurde (keine Leerzeichen am Anfang/Ende).
+- Registriere dich kostenlos unter https://stadiamaps.com/ falls noch nicht geschehen.
+- Starte den Docker Container nach Änderungen an der `.env.local` neu.

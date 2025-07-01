@@ -18,7 +18,7 @@ class Model(ABC):
 
         log.info(f"Model initialized: {self.name}")
         log.debug(f"Train/Test Split: {len(self.features['train'])} Training samples, {len(self.features['test'])} Test samples")
-        if os.path.exists(self.path) or os.environ.get("FORCE_RETRAIN", "false").lower() == "true":
+        if os.path.exists(self.path) and os.environ.get("FORCE_RETRAIN", "false").lower() == "false":
             self.load_model()
         else:
             self.train()

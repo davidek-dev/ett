@@ -1,12 +1,10 @@
-*.csv
 .venv
 .out
 **/*cache*/
 .python-version
-data/
-models/
 *.joblib
 *.pkl
 *.env
 *node_modules/*
 package-lock.json
+

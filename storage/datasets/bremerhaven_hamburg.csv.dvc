@@ -1,0 +1,5 @@
+outs:
+- md5: 878832267b8242c87e3a3f5d27df1963
+  size: 98569755
+  hash: md5
+  path: bremerhaven_hamburg.csv

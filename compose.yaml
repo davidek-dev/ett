@@ -1,34 +1,43 @@
 services:
-  backend:
+  backend-base:
+    image: ett-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ett-backend
-    env_file:
-      - .env
+    hostname: backend
+    environment:
+      - USE_OPTUNA=false
+      - DEV_MODE=false
+      - FRONTEND_STAGE=prod
+      - FORCE_RETRAIN=false
+      - SVR_TRAIN_SIZE=100000
     ports:
       - "8000:8000"
     volumes:
-      - ./artefacts:/app/artefacts
-      - ./reports:/app/reports 
-    networks:
-      - ett-net
+      - ./storage/artefacts:/app/artefacts
+      - ./storage/reports:/app/reports 
+      - ./storage/datasets:/app/datasets
+
+  backend:
+    extends:
+      service: backend-base
+  
+  backend-debugpy:
+    extends:
+      service: backend-base
+    environment:
+      - DEBUG=true
+    ports:
+      - "5678:5678"
 
   frontend:
+    image: ett-frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: ett-frontend
     ports:
-      - "${FRONTEND_PORT_MAPPING:-8080:80}"
-    networks:
-      - ett-net
+      - "8080:80"
+    volumes:
+      - ./storage/reports:/usr/share/nginx/html/reports
     depends_on:
       - backend
-
-networks:
-  ett-net:
-    driver: bridge
-
-volumes:
-  reports:

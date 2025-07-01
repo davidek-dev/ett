@@ -1,20 +1,35 @@
 import os
+import debugpy
+
+    
+if __name__ == "__main__":
+    if os.getenv("DEBUG", "False").lower() == "true":
+        debugpy.listen(("0.0.0.0" , 5678))
+        debugpy.wait_for_client()
+
 import pickle
 import io
 import traceback
-from fastapi import FastAPI, UploadFile, File, HTTPException
+import glob
+from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 import pandas as pd
 
 import xgboost as xgb
 from sklearn.neighbors import KNeighborsRegressor
+from sklearn.linear_model import LinearRegression  # <-- Import hinzufügen
 
-from train import run_training_pipeline
+from utils.train import run_training_pipeline
+from utils.evaluate import evaluate_models
 from utils.log import log
 from utils.features import add_ml_features
 from utils.dataclean import convert_data_types
 
 app = FastAPI(title="Travel Time Prediction API")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000)
 
 ml_models = {}
 ARTEFACTS_DIR = "artefacts"
@@ -22,77 +37,134 @@ ARTEFACTS_DIR = "artefacts"
 def _load_models_from_disk():
     try:
         log.info(f"--- Lade Modelle & Artefakte aus '{ARTEFACTS_DIR}' in den API-Speicher. ---")
-        with open(os.path.join(ARTEFACTS_DIR, 'knn_scaler.pkl'), 'rb') as f:
-            ml_models['knn_scaler'] = pickle.load(f)
-
-        with open(os.path.join(ARTEFACTS_DIR, 'ensemble_data.pkl'), 'rb') as f:
-            ml_models['ensemble_data'] = pickle.load(f)
-        
+        ml_models.clear()
+        # Alle *_ensemble_data.pkl finden
+        for ensemble_path in glob.glob(os.path.join(ARTEFACTS_DIR, '*_ensemble_data.pkl')):
+            dataset_name = os.path.basename(ensemble_path).replace('_ensemble_data.pkl', '')
+            scaler_path = os.path.join(ARTEFACTS_DIR, f"{dataset_name}_knn_scaler.pkl")
+            # Ensemble-Daten laden
+            with open(ensemble_path, 'rb') as f:
+                ensemble_data = pickle.load(f)
+            scaler = None
+            if os.path.exists(scaler_path):
+                with open(scaler_path, 'rb') as f:
+                    scaler = pickle.load(f)
+            ml_models[dataset_name] = {
+                "ensemble_data": ensemble_data,
+                "knn_scaler": scaler
+            }
         log.info("--- Alle Modelle und Artefakte erfolgreich geladen. API ist jetzt bereit. ---")
     except Exception as e:
         log.error(f"!!! KRITISCHER FEHLER: Modelle konnten nicht geladen werden: {e}")
         ml_models.clear()
 
+def retrain_models_task():
+    # Alle CSV-Dateien im aktuellen Verzeichnis durchgehen
+    for csv_path in glob.glob("./datasets/*.csv"):
+        dataset_name = os.path.splitext(os.path.basename(csv_path))[0]
+        run_training_pipeline(dataset_name)
+    _load_models_from_disk()  # Nach dem Training neue Modelle laden
+
 
 @app.on_event("startup")
 def startup_event():
-    # TODO: hier dataclean.py ausführen je nachdem ob -Dev gesetzt ist oder nicht
     os.makedirs(ARTEFACTS_DIR, exist_ok=True)
-    run_training_pipeline() 
-    _load_models_from_disk()
+    _load_models_from_disk()  # Lade vorhandene Modelle
+
+    # Prüfe ENV-Variable
+    if os.environ.get("FORCE_RETRAIN", "false").lower() == "true" or not ml_models:
+        # Training im Hintergrund starten, API bleibt nutzbar!
+        import threading
+        t = threading.Thread(target=retrain_models_task, daemon=True)
+        t.start()
+        t.join()
+    evaluate_models(ml_models['bremerhaven_hamburg']['ensemble_data']['models'], ml_models['bremerhaven_hamburg']['ensemble_data']['features'])
 
 class PredictionResponse(BaseModel):
     estimated_travel_time: float
+    remaining_travel_time: float
     unit: str # "minutes" or "hours"
 
-def predict_travel_time(df: pd.DataFrame):
-    log.debug("--- Vorhersage wird angefangen ---")
-    log.debug(f"Dataframe geladen:\n{df.head(1).to_string()}")
+def get_dataset_name_from_df(df: pd.DataFrame) -> str:
+    start = str(df.iloc[0]["StartPort"]).strip().lower()
+    end = str(df.iloc[0]["EndPort"]).strip().lower()
+    return f"{start}_{end}"
 
-    ensemble_data = ml_models['ensemble_data']
+def predict_total_and_remaining_travel_time(df: pd.DataFrame):
+    # Normale Vorhersage für Gesamtfahrzeit
+    ais_row = convert_data_types(df)
+    ais_row = add_ml_features(ais_row)
+    
+    # Vorhersage = Gesamtfahrzeit
+    total_time = predict_travel_time_with_features(ais_row)
+    
+    # Restfahrzeit = Gesamtfahrzeit × (1 - journey_progress)
+    journey_progress = ais_row["journey_progress"].iloc[0]
+    remaining_time = total_time * (1 - journey_progress)
+    
+    log.info(f"Fortschritt: {journey_progress:.1%}")
+    log.info(f"Gesamtfahrzeit: {total_time:.1f} min")
+    log.info(f"Restfahrzeit: {remaining_time:.1f} min")
+    
+    return total_time, remaining_time
+
+def predict_travel_time_with_features(ais_row: pd.DataFrame):
+    """
+    Vorhersage mit bereits berechneten Features
+    """
+    log.debug("--- Vorhersage mit vorbereiteten Features ---")
+
+    dataset_name = get_dataset_name_from_df(ais_row)
+    if dataset_name not in ml_models:
+        raise HTTPException(status_code=404, detail=f"Kein Modell für {dataset_name} gefunden.")
+
+    model_bundle = ml_models[dataset_name]
+    ensemble_data = model_bundle['ensemble_data']
     weights = ensemble_data['weights']
     feature_cols = ensemble_data['features']
     trained_models = ensemble_data['models']
 
-    ais_row = convert_data_types(df)
-    ais_row = add_ml_features(ais_row)
-    X = ais_row[feature_cols]
+    X = ais_row[feature_cols].reset_index(drop=True)  # Reset index
+    
+    # Debug: Zeige die wichtigsten Features
+    log.info(f"=== FEATURE DEBUG ===")
+    log.info(f"distance_to_target: {X['distance_to_target'].iloc[0]:.2f} km")
+    log.info(f"Entfernung_km: {X['Entfernung_km'].iloc[0]:.2f} km")
+    log.info(f"SOG: {X['SOG'].iloc[0]:.2f}")
+    log.info(f"journey_progress: {X['journey_progress'].iloc[0]:.2f}")
+    log.info(f"EndLatitude: {X['EndLatitude'].iloc[0]:.2f}")
+    log.info(f"EndLongitude: {X['EndLongitude'].iloc[0]:.2f}")
+    log.info(f"Startstunde: {X['Startstunde'].iloc[0]}")
+    log.info(f"Draught: {X['Draught'].iloc[0]:.2f}")         
+
+
     log.debug(f"Finale features (X):\n{X.head(1).to_string()}")
 
-
-    # if statements benötigt um richtige daten zu übergeben
     predictions_list = []
     for model in trained_models:
-        model_name = type(model).__name__
-        if isinstance(model, KNeighborsRegressor):
-            X_scaled = ml_models['knn_scaler'].transform(X)
-            pred = model.predict(X_scaled)
-            log.debug(f"Prediction from {model_name}: {pred}")
-        elif isinstance(model, xgb.Booster):
-            dpredict = xgb.DMatrix(X)
-            pred = model.predict(dpredict)
-            log.debug(f"Prediction from {model_name}: {pred}")
-        else: # LinearRegression, SVR, RandomForest
-            pred = model.predict(X)
-            log.debug(f"Prediction from {model_name}: {pred}")
+        df = model.predict(X, feature_cols)
+        pred = df['predicted_travel_time']
+        log.debug(f"Prediction from {model.name}: {pred}")
+
+        pred_minutes = float(pred[0])
+        pred_hours = pred_minutes / 60
+        log.info(f"Modell ({model.name}): {pred_minutes:.2f} Minuten = {pred_hours:.2f} Stunden")
         
         predictions_list.append(pred)
 
-
-
-
-
-
-
-    ensemble_prediction = sum(w * pred for w, pred in zip(weights, predictions_list))  # gewicht mal vorhergesagte ett, die summe davon
+    # Ensemble-Berechnung
+    ensemble_prediction = sum(w * pred for w, pred in zip(weights, predictions_list))
     final_prediction_minutes = float(ensemble_prediction[0])
 
     stunden = int(final_prediction_minutes // 60)
     minuten = int(final_prediction_minutes % 60)
-    log.info(f"Ergebnis der Vorhersage: {stunden} Stunden, {minuten} Minuten")
 
-    log.debug("--- Vorhersage FERTIG ---")
+    log.info(f"=== ENSEMBLE ERGEBNIS ===")
+    log.info(f"Ensemble-Gewichte: {weights}")
+    log.info(f"Finale Ensemble-Vorhersage: {final_prediction_minutes:.2f} Minuten = {stunden}h {minuten}min")
+
     return float(ensemble_prediction[0])
+
 
 @app.post("/api/predict", response_model=PredictionResponse)
 async def create_prediction(file: UploadFile = File(...)):
@@ -102,8 +174,12 @@ async def create_prediction(file: UploadFile = File(...)):
         contents = await file.read()
         buffer = io.StringIO(contents.decode('utf-8'))
         input_df = pd.read_csv(buffer)
-        prediction = predict_travel_time(input_df.head(1))
-        return PredictionResponse(estimated_travel_time=round(prediction, 2), unit="minutes")
+        total, remaining = predict_total_and_remaining_travel_time(input_df.head(1))
+        return PredictionResponse(
+            estimated_travel_time=round(total, 2),
+            remaining_travel_time=round(remaining, 2),
+            unit="minutes"
+        )
     except Exception as e:
         log.error(f"Ein Fehler ist im /api/predict Endpunkt aufgetreten: {e}")
         log.error(traceback.format_exc())

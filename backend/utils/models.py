@@ -53,18 +53,31 @@ class SupportVectorRegressionModel(Model):
     """
     Support Vector Regression Model for predicting travel time based on features, dataset_name.
     """
-    def __init__(self, features, dataset_name, train_size = 10000, kernel: str = 'rbf'):
+    def __init__(self, features, dataset_name, train_size=None, kernel: str = 'rbf'):
         self.kernel = kernel
         self.train_size = train_size
         super().__init__(type(self).__name__, features, dataset_name)
 
     def _train_model(self):
         log.debug("Reducing training data size for SVR...")
-        train_idx = np.random.choice(self.features["train"].index, size=min(self.train_size, len(self.features["train"])), replace=False)
-        self.features["train_scaled"] = self.features["train_scaled"].loc[train_idx]
-        self.features["target_train"] = self.features["target_train"].loc[train_idx]
+        self.features["train"] = self.features["train"].reset_index(drop=True)
+        self.features["train_scaled"] = self.features["train_scaled"].reset_index(drop=True)
+        self.features["target_train"] = self.features["target_train"].reset_index(drop=True)
+
+        if self.train_size is not None and self.train_size > 0 and self.train_size < len(self.features["train"]):
+            train_idx = np.random.choice(
+                self.features["train"].index,
+                size=self.train_size,
+                replace=False
+            )
+            X = self.features["train_scaled"].loc[train_idx]
+            y = self.features["target_train"].loc[train_idx]
+        else:
+            X = self.features["train_scaled"]
+            y = self.features["target_train"]
+
         self.model = SVR(kernel=self.kernel)
-        self.model.fit(self.features["train_scaled"], self.features["target_train"])
+        self.model.fit(X, y)
 
 import xgboost as xgb
 from xgboost.callback import EarlyStopping
@@ -194,3 +207,9 @@ class XGBoostRegressorModel(Model):
         else:
             dpredict = xgb.DMatrix(df[feature_cols])
             return self._predict(dpredict, prediction_col)
+        
+    def _predict(self, DMatrix, prediction_col: str = "predicted_travel_time"):
+        predictions = self.model.predict(DMatrix)
+        df_copy = pd.DataFrame(DMatrix.get_data().toarray(), columns=DMatrix.feature_names)
+        df_copy.loc[:, prediction_col] = predictions
+        return df_copy

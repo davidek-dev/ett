@@ -1,0 +1,2 @@
+TripID,MMSI,StartLatitude,StartLongitude,StartTime,EndLatitude,EndLongitude,EndTime,StartPort,EndPort,ID,time,shiptype,Length,Breadth,Draught,Latitude,Longitude,SOG,COG,TH,Destination,Name,Callsign,AisSourcen
+1,211234567,53.57,8.58,2025-06-29 10:00:00,53.55,9.99,2025-06-29 18:00:00,bremerhaven,hamburg,12345,2025-06-29 12:00:00,70,200,30,10,53.8,9.1,15,120,121,HAMBURG,TEST SHIP,DABC,TERRESTRIAL
