@@ -16,8 +16,7 @@ interface CsvTableProps {
 function CsvTable({ data }: CsvTableProps) {
   if (!data || data.length === 0) return null;
 
-  const headers = Object.keys(data[0]);
-  const rows = data.map((row) => Object.values(row));
+  const headers = data[0] ? Object.keys(data[0]) : [];
 
   return (
     <motion.div
@@ -39,11 +38,15 @@ function CsvTable({ data }: CsvTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row, rowIndex) => (
+              {data.map((row, rowIndex) => (
                 <TableRow key={rowIndex}>
-                  {row.map((cell, cellIndex) => (
-                    <TableCell key={cellIndex} className="whitespace-nowrap">
-                      {String(cell)}
+                  {headers.map((header) => (
+                    <TableCell
+                      key={`${rowIndex}-${header}`}
+                      className="whitespace-nowrap"
+                    >
+                      {/* Sicherer Zugriff auf den Zellwert und Fallback auf einen leeren String */}
+                      {String(row[header as keyof ShipData] ?? "")}
                     </TableCell>
                   ))}
                 </TableRow>
