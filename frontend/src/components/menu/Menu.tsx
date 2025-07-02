@@ -19,6 +19,7 @@ import { ListItem } from "./ListItem";
 import { usePredictionContext } from "@/hooks/usePredictionContext";
 import { useNavigate } from "react-router-dom";
 import { handleViewMap } from "@/lib/handleViewMap";
+import { toast } from "sonner";
 
 export default function Menu() {
   const { theme } = useTheme();
@@ -37,6 +38,16 @@ export default function Menu() {
 
   const handleMapNavigation = () => {
     handleViewMap(navigate, prediction, routeLabel, csvData || []);
+  };
+
+  const handleEnsembleNavigation = () => {
+    if (!prediction) {
+      toast.info("No prediction data available", {
+        description: "Please upload a CSV file and run a prediction first.",
+      });
+    } else {
+      navigate("/ensemble");
+    }
   };
 
   return (
@@ -84,6 +95,7 @@ export default function Menu() {
                     How to install dependencies, deal with common issues, and
                     find answers to frequently asked questions.
                   </ListItem>
+                 
                 </ul>
               </NavigationMenuContent>
             </NavigationMenuItem>
@@ -109,7 +121,11 @@ export default function Menu() {
               <NavigationMenuTrigger>Analysis</NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-[300px] gap-3 p-4 md:w-[400px]">
-                  <ListItem href="#ensemble" title="Ensemble Metrics">
+                  <ListItem
+                    onClick={handleEnsembleNavigation}
+                    title="Ensemble Metrics"
+                    className="cursor-pointer"
+                  >
                     See how our ensemble model performs and individual
                     parameters benchmarks.
                   </ListItem>

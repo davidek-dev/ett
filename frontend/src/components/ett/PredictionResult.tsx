@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { handleViewMap } from "@/lib/handleViewMap";
 import { useNavigate } from "react-router-dom";
 import { usePredictionContext } from "@/hooks/usePredictionContext";
+import { toast } from "sonner";
 
 interface PredictionResultProps {
   prediction: {
@@ -30,6 +31,16 @@ const PredictionResult = ({ prediction }: PredictionResultProps) => {
     csvData.length > 0
       ? String(csvData[0].routeLabel || csvData[0].route || "")
       : "";
+
+  const handleEnsembleClick = () => {
+    if (!prediction) {
+      toast.info("No prediction data available", {
+        description: "Cannot show ensemble metrics without a prediction.",
+      });
+    } else {
+      navigate("/ensemble");
+    }
+  };
 
   return (
     <motion.div
@@ -59,7 +70,11 @@ const PredictionResult = ({ prediction }: PredictionResultProps) => {
         >
           View Map Visualization
         </Button>
-        <Button variant="outline" className="p-10" disabled>
+        <Button
+          variant="outline"
+          className="p-10"
+          onClick={handleEnsembleClick}
+        >
           View Ensemble Metrics
         </Button>
       </div>

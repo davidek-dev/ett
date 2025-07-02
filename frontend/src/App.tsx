@@ -3,6 +3,7 @@ import Menu from "./components/menu/Menu.tsx";
 import { ThemeProvider } from "@/components/menu/theme-provider";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Docs from "./pages/Docs.tsx";
+import Ensemble from "./pages/Ensemble.tsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { Toaster } from "@/components/ui/sonner";
 import StaticMapPage from "./pages/Map.tsx";
@@ -41,6 +42,14 @@ function App() {
               element={
                 <AnimatedPage>
                   <Docs />
+                </AnimatedPage>
+              }
+            />
+            <Route
+              path="/ensemble"
+              element={
+                <AnimatedPage>
+                  <Ensemble />
                 </AnimatedPage>
               }
             />
