@@ -37,6 +37,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:80"
+    environment:
+      - VITE_STADIA_API_KEY="3f5baa90-63ae-47f1-b7a7-1e9bf7017679"
     volumes:
       - ./storage/reports:/usr/share/nginx/html/reports
     depends_on:
