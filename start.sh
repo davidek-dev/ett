@@ -41,16 +41,6 @@ fi
 
 source .venv/bin/activate
 
-if [ ! -e ~/.ssh/id_dvc ]; then
-    echo -e "${YELLOW}Erstelle SSH-Schlüssel für DVC...${NC}"
-    ssh-keygen -t ed25519 -f ~/.ssh/id_dvc
-    echo -e "${CYAN}SSH-Schlüssel erstellt. Bitte gebe folgenden Schlüssel an lennart für DVC-Zugriff weiter.${NC}"
-    echo "~/.ssh/id_dvc.pub:"
-    cat ~/.ssh/id_dvc.pub
-else
-    echo -e "${GREEN}SSH-Schlüssel für DVC existiert bereits.${NC}"
-fi
-
 echo -e "${GREEN}Fetching DVC data...${NC}"
 dvc pull
 

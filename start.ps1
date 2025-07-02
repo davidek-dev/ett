@@ -25,19 +25,7 @@ if (-not (Test-Path -Path ".venv")) {
 }
 
 .\.venv\Scripts\Activate.ps1
-
-$sshKeyPath = "$env:USERPROFILE\\.ssh\\id_dvc"
-if (-not (Test-Path -Path $sshKeyPath)) {
-    $sshDir = "$env:USERPROFILE\\.ssh"
-    if (-not (Test-Path -Path $sshDir)) {
-        New-Item -ItemType Directory -Path $sshDir | Out-Null
-    }
-    Write-Host "SSH-Schlüssel für DVC nicht gefunden. Erstelle neuen Schlüssel..." -ForegroundColor Yellow
-    ssh-keygen -t ed25519 -f $sshKeyPath -N ""
-    Write-Host "SSH-Schlüssel erstellt. Bitte gebe folgenden Schlüssel an lennart für DVC-Zugriff weiter." -ForegroundColor Cyan
-    Write-Host "Öffentlicher Schlüssel:" -ForegroundColor Cyan
-    Get-Content -Path "$sshKeyPath.pub"
-}
+dvc pull
 
 
 # --- Dev Mode ---
