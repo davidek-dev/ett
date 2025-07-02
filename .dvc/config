@@ -4,4 +4,4 @@
 ['remote "ssh"']
     url = ssh://dvc@strato.lennartbrandin.com
     port = 2554
-    keyfile = ~/.ssh/id_dvc
+    keyfile = ./id_dvc
