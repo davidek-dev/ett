@@ -245,3 +245,131 @@ Deshalb wird ein Tool benötigt, welches auf Grundlage historischer AIS Daten zu
 - Überprüfe, dass der API Key von Stadia Maps korrekt kopiert wurde (keine Leerzeichen am Anfang/Ende).
 - Registriere dich kostenlos unter https://stadiamaps.com/ falls noch nicht geschehen.
 - Starte den Docker Container nach Änderungen an der `.env.local` neu.
+
+## 🏗️ Backend-Architektur
+
+### Machine Learning Pipeline
+
+Unser ETT-System verwendet eine fortschrittliche Machine Learning Pipeline mit Ensemble-Methoden:
+
+#### 1. **Datenverarbeitung & Feature Engineering**
+```
+CSV-Daten → Datenbereinigung → Feature-Extraktion → ML-Features
+```
+
+- **Datenbereinigung** (`utils/dataclean.py`): Konvertierung von Datentypen, Behandlung fehlender Werte
+- **Feature Engineering** (`utils/features.py`): 
+  - Geografische Features (Distanz, Richtung)
+  - Zeitbasierte Features (Stunde, Wochentag, Saison)
+  - Schiffsspezifische Features (Geschwindigkeit, Kurs)
+  - **Journey Progress**: Berechnung des Fahrtfortschritts basierend auf Position
+
+#### 2. **Multi-Model Ensemble mit automatischer Gewichtsoptimierung**
+
+Das System trainiert **5 verschiedene ML-Algorithmen** parallel:
+
+```python
+# Ensemble aus fünf Algorithmen:
+- XGBoost Regressor (Gradient Boosting)
+- Random Forest Regressor (Bagging)
+- K-Nearest Neighbors (KNN) mit Skalierung
+- Support Vector Regression (SVR)
+- Linear Regression (Baseline)
+```
+
+**Automatische Ensemble-Optimierung** (`find_best_ensemble_weights`):
+- **Grid Search**: Systematische Suche nach optimalen Gewichten
+- **Schrittweite**: 0.1 (10% Schritte)
+- **Gewichtsbeschränkungen**: 
+  - Minimum: 0% (Modell kann komplett ausgeschlossen werden falls nicht hilfreich oder fehlerhaft)
+  - Maximum: 40% (verhindert Dominanz eines einzelnen Modells)
+- **Optimierungsziel**: Minimierung des Mean Absolute Error (MAE)
+- **Validierung**: Automatische Gewichtsfindung auf Testdaten
+
+```python
+# Beispiel automatisch gefundener Gewichte:
+# XGBoost: 35% (beste Einzelperformance)
+# Random Forest: 25% (robuste Vorhersagen)
+# KNN: 20% (lokale Muster)
+# SVR: 15% (non-lineare Beziehungen)
+# Linear Regression: 5% (Baseline-Korrektur)
+```
+
+
+#### 3. **Training Pipeline** (`utils/train.py`)
+
+```
+Rohdaten → Feature Engineering → Model Training → Ensemble → Evaluation → Speicherung
+```
+
+**Automatisches Training**:
+- Training wird beim Server-Start ausgeführt
+- Models werden als `.pkl` Dateien im `artefacts/` Ordner gespeichert
+- Separate Models für verschiedene Routen (z.B. `bremerhaven_hamburg`)
+
+#### 4. **Vorhersage-Engine**
+
+**Zwei-Stufen-Vorhersage**:
+1. **Gesamtfahrzeit**: ML-Ensemble schätzt komplette Reisezeit
+2. **Restfahrzeit**: `Restzeit = Gesamtzeit × (1 - journey_progress)`
+
+```python
+# Beispiel-Vorhersage:
+journey_progress = 0.3  # 30% der Route absolviert
+total_time = 180 min    # Geschätzte Gesamtfahrzeit
+remaining_time = 180 × (1 - 0.3) = 126 min  # Verbleibende Zeit
+```
+
+#### 5. **API-Endpoints**
+
+| Endpoint | Methode | Beschreibung |
+|----------|---------|--------------|
+| `/predict` | POST | CSV-Upload → ETT-Vorhersage |
+| `/retrain` | POST | Manuelles Model-Retraining |
+| `/health` | GET | API-Gesundheitsstatus |
+
+#### 6. **Model Persistence & Loading**
+
+```python
+# Beim Server-Start:
+1. Lade existierende Models aus artefacts/
+2. Falls keine Models vorhanden sind → Automatisches Training
+3. Models werden in ml_models Dictionary gespeichert
+4. API ist bereit für Vorhersagen
+```
+
+**Artefakte-Struktur**:
+```
+artefacts/
+├── bremerhaven_hamburg_ensemble_data.pkl  # Ensemble Models
+├── bremerhaven_hamburg_knn_scaler.pkl     # KNN Feature Scaler
+└── [route]_[model].pkl                    # Weitere Routen
+```
+
+#### 7. **Evaluation & Monitoring** (`utils/evaluate.py`)
+
+- **Metriken**: MAE (Mean Absolute Error), RMSE, R²-Score
+- **Cross-Validation**: 5-fold für robuste Evaluation
+- **Model-Vergleich**: Performance der einzelnen Algorithmen
+- **Logging**: Detaillierte Logs über Training und Vorhersagen
+
+### Technische Details
+
+**Framework**: FastAPI (Python)
+**ML-Libraries**: 
+- XGBoost (Gradient Boosting)
+- scikit-learn (KNN, Linear Regression, Preprocessing)
+- pandas (Datenverarbeitung)
+- numpy (Numerische Operationen)
+
+**Performance-Optimierungen**:
+- Model-Caching im Arbeitsspeicher
+- Asynchrone API-Endpoints
+- Batch-Vorhersagen möglich
+- Background-Training ohne API-Downtime
+
+**Skalierbarkeit**:
+- Modulares Design für neue Routen
+- Einfache Integration neuer ML-Algorithmen
+- Containerisiert mit Docker
+- Horizontal skalierbar

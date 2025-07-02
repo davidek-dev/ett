@@ -78,8 +78,31 @@ def startup_event():
         t = threading.Thread(target=retrain_models_task, daemon=True)
         t.start()
         t.join()
-    evaluate_models(ml_models['bremerhaven_hamburg']['ensemble_data']['models'], ml_models['bremerhaven_hamburg']['ensemble_data']['features'])
-
+        # Nach dem Training sind die Modelle neu geladen
+    
+    # Evaluation asynchron starten - ABER nur wenn Modelle verfügbar sind
+    if ml_models and 'bremerhaven_hamburg' in ml_models:
+        import threading
+        # Kleiner Delay, um sicherzustellen dass Modelle vollständig geladen sind
+        def delayed_evaluation():
+            import time
+            time.sleep(2)  # 2 Sekunden warten
+            try:
+                evaluate_models(
+                    ml_models['bremerhaven_hamburg']['ensemble_data']['models'], 
+                    ml_models['bremerhaven_hamburg']['ensemble_data']['features']
+                )
+                log.info("--- Evaluation erfolgreich abgeschlossen ---")
+            except Exception as e:
+                log.error(f"Fehler bei der Evaluation: {e}")
+                log.error(traceback.format_exc())
+        
+        eval_thread = threading.Thread(target=delayed_evaluation, daemon=True)
+        eval_thread.start()
+        log.info("--- Server gestartet, Evaluation läuft im Hintergrund ---")
+    else:
+        log.info("--- Server gestartet, keine Modelle für Evaluation verfügbar ---")
+        
 class PredictionResponse(BaseModel):
     estimated_travel_time: float
     remaining_travel_time: float
