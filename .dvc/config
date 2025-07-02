@@ -2,6 +2,6 @@
     analytics = false
     remote = ssh
 ['remote "ssh"']
-    url = ssh://dvc@strato.lennartbrandin.com
+    url = ssh://dvcreadonly@strato.lennartbrandin.com
     port = 2554
     keyfile = ./id_dvc
