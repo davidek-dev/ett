@@ -1,8 +1,0 @@
-# Requirements to be installed in the container
-debugpy
-colorlog
-pandas
-ydata-profiling
-pytest
-sweetviz
-scikit-learn
