@@ -18,11 +18,30 @@ class Model(ABC):
 
         log.info(f"Model initialized: {self.name}")
         log.debug(f"Train/Test Split: {len(self.features['train'])} Training samples, {len(self.features['test'])} Test samples")
-        if os.path.exists(self.path) and os.environ.get("FORCE_RETRAIN", "false").lower() == "false":
-            self.load_model()
+        
+        # Cache-Check oder Training
+        force_retrain = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
+        model_exists = os.path.exists(self.path)
+        
+        if model_exists and not force_retrain:
+            log.info(f"Model {self.name} gefunden im Cache - lade aus Datei")
+            try:
+                self.load_model()
+                log.info(f"Model {self.name} erfolgreich aus Cache geladen")
+            except Exception as e:
+                log.warning(f"Fehler beim Laden des Models {self.name}: {e}")
+                log.info(f"Trainiere Model {self.name} neu wegen Cache-Fehler")
+                self.train()
+                self.save_model()
         else:
+            if force_retrain:
+                log.info(f"FORCE_RETRAIN=true - trainiere Model {self.name} neu")
+            else:
+                log.info(f"Model {self.name} nicht im Cache gefunden - starte Training")
+            
             self.train()
             self.save_model()
+        
         self._metrics()
 
     def save_model(self):
