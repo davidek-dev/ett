@@ -1,0 +1,5 @@
+outs:
+- md5: 00d45f533bcefddcb2ebe6613addb995
+  size: 408
+  hash: md5
+  path: testreise_felixstow-rotterdam.csv
