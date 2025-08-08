@@ -36,7 +36,7 @@ if [ ! -e .venv ]; then
     python3 -m venv .venv
     source .venv/bin/activate
     pip install --upgrade pip
-    pip install dvc[ssh]
+    pip install dvc[s3]
 fi
 
 source .venv/bin/activate

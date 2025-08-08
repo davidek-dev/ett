@@ -1,7 +1,7 @@
 [core]
     analytics = false
-    remote = ssh
-['remote "ssh"']
-    url = ssh://dvc@strato.lennartbrandin.com
-    port = 2554
-    keyfile = ~/.ssh/id_dvc
+    remote = s3
+['remote "s3"']
+    endpointurl = https://s3.lennartbrandin.com
+    url = s3://ett/
+    allow_anonymous_login = true
