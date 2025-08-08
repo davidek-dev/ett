@@ -73,35 +73,9 @@ def startup_event():
 
     # Prüfe ENV-Variable
     if os.environ.get("FORCE_RETRAIN", "false").lower() == "true" or not ml_models:
-        # Training im Hintergrund starten, API bleibt nutzbar!
-        import threading
-        t = threading.Thread(target=retrain_models_task, daemon=True)
-        t.start()
-        t.join()
-        # Nach dem Training sind die Modelle neu geladen
-    
-    # Evaluation asynchron starten - ABER nur wenn Modelle verfügbar sind
-    if ml_models and 'bremerhaven_hamburg' in ml_models:
-        import threading
-        # Kleiner Delay, um sicherzustellen dass Modelle vollständig geladen sind
-        def delayed_evaluation():
-            import time
-            time.sleep(2)  # 2 Sekunden warten
-            try:
-                evaluate_models(
-                    ml_models['bremerhaven_hamburg']['ensemble_data']['models'], 
-                    ml_models['bremerhaven_hamburg']['ensemble_data']['features']
-                )
-                log.info("--- Evaluation erfolgreich abgeschlossen ---")
-            except Exception as e:
-                log.error(f"Fehler bei der Evaluation: {e}")
-                log.error(traceback.format_exc())
-        
-        eval_thread = threading.Thread(target=delayed_evaluation, daemon=True)
-        eval_thread.start()
-        log.info("--- Server gestartet, Evaluation läuft im Hintergrund ---")
-    else:
-        log.info("--- Server gestartet, keine Modelle für Evaluation verfügbar ---")
+        retrain_models_task()
+        evaluate_models(ml_models)
+    evaluate_models(ml_models)  # Modelle evaluieren, falls vorhanden
         
 class PredictionResponse(BaseModel):
     estimated_travel_time: float

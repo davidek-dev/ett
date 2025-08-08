@@ -81,7 +81,7 @@ class Model(ABC):
         """
         pass
 
-    def predict(self, df: pd.DataFrame, feature_cols: list, prediction_col: str = "predicted_travel_time"):
+    def predict(self, df: pd.DataFrame, feature_cols: list = None, prediction_col: str = "predicted_travel_time"):
         """
         Options for applying model
         """

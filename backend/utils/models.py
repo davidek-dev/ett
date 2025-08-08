@@ -201,9 +201,10 @@ class XGBoostRegressorModel(Model):
             verbose_eval=False
         )
 
-    def predict(self, df, feature_cols, prediction_col: str = "predicted_travel_time"):
+    def predict(self, df, feature_cols = None, prediction_col: str = "predicted_travel_time"):
         if feature_cols is None:
-            return self._predict(df, prediction_col)
+            dpredict = xgb.DMatrix(df)
+            return self._predict(dpredict, prediction_col)
         else:
             dpredict = xgb.DMatrix(df[feature_cols])
             return self._predict(dpredict, prediction_col)
