@@ -208,7 +208,7 @@ remaining_time = 180 × (1 - 0.3) = 126 min  # Verbleibende Zeit
 Beim Serverstart werden vorhandene Modelle aus `storage/artefacts/` geladen. Falls keine Modelle existieren, wird das Training automatisch gestartet.
 
 ## 🌐 Frontend-Architektur
-Das Projekt nutzt Vite als Development-Server für eine React-Anwendung (mit TypeScript), die später mit NGINX gehosted wird.
+Das Projekt nutzt Vite als Development-Server für eine React-Anwendung (geschrieben in TypeScript), die später mit NGINX gehosted wird.
 
 ### Styling
 Das Styling basiert auf einer Kombination aus **TailwindCSS** und der Komponentenbibliothek **Shadcn/ui**.
