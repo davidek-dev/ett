@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 import pandas as pd
 from ydata_profiling import ProfileReport
 import sweetviz as sv
@@ -13,7 +13,7 @@ if not hasattr(np, 'VisibleDeprecationWarning'):
 
 def create_profiling_report(df, html_path, title):
     """ Erstellt einen ydata-profiling Bericht. """
-    if not os.path.exists(html_path) or config.FORCE_REBUILD:
+    if not html_path.exists() or config.FORCE_REBUILD:
         log.info(f"Erstelle ydata-profiling Bericht: {html_path}")
         try:
             with warnings.catch_warnings():
@@ -28,7 +28,7 @@ def create_profiling_report(df, html_path, title):
 
 def create_sweetviz_report(df_original, df_cleaned, html_path):
     """ Erstellt einen sweetviz-Vergleichsbericht. """
-    if not os.path.exists(html_path) or config.FORCE_REBUILD:
+    if not html_path.exists() or config.FORCE_REBUILD:
         log.info(f"Erstelle Sweetviz-Vergleichsbericht: {html_path}")
         try:
             common_columns = list(set(df_original.columns) & set(df_cleaned.columns))
@@ -45,8 +45,8 @@ def generate_all_reports(original_df: pd.DataFrame, cleaned_df: pd.DataFrame, da
     Steuert die Erstellung aller Datenanalyse-Berichte.
     """
     log.info(f"===== Starte Reporterstellung für: {dataset_name} =====")
-    create_profiling_report(original_df, os.path.join(config.REPORTS_DIR, f"{dataset_name}_original.html"), f"Original Data: {dataset_name}")
-    create_profiling_report(cleaned_df, os.path.join(config.REPORTS_DIR, f"{dataset_name}_cleaned.html"), f"Cleaned Data: {dataset_name}")
-    create_sweetviz_report(original_df, cleaned_df, os.path.join(config.REPORTS_DIR, f"{dataset_name}_comparison.html"))
+    create_profiling_report(original_df, config.REPORTS_DIR / f"{dataset_name}_original.html", f"Original Data: {dataset_name}")
+    create_profiling_report(cleaned_df, config.REPORTS_DIR / f"{dataset_name}_cleaned.html", f"Cleaned Data: {dataset_name}")
+    create_sweetviz_report(original_df, cleaned_df, config.REPORTS_DIR / f"{dataset_name}_comparison.html")
 
     log.info(f"===== Reporterstellung für {dataset_name} abgeschlossen =====")

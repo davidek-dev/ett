@@ -1,5 +1,5 @@
 import pandas as pd
-import os
+from pathlib import Path
 from pickle import dump, load
 from time import time
 from abc import ABC, abstractmethod
@@ -14,18 +14,14 @@ class Model(ABC):
     """
     def __init__(self, name, features, dataset_name):
         self.name = name
-        self.path = os.getcwd() + f"/artefacts/{dataset_name}_{self.name}.pkl"
+        self.path = Path.cwd() / config.ARTEFACTS_DIR / f"{dataset_name}_{self.name}.pkl"
         self.features = features
 
         log.info(f"Model initialized: {self.name}")
         log.debug(f"Train/Test Split: {len(self.features['train'])} Training samples, {len(self.features['test'])} Test samples")
         
         # Cache-Check oder Training
-        model_exists = os.path.exists(self.path)
-        
-        model_exists = self.path.exists()
-
-        if model_exists and not config.FORCE_RETRAIN:
+        if self.path.exists() and not config.FORCE_RETRAIN:
             log.info(f"Model {self.name} gefunden im Cache - lade aus Datei")
             try:
                 self.load_model()
@@ -51,8 +47,7 @@ class Model(ABC):
         Save model using name in ./models/
         """
         log.info(f"Saving model: {self.name} to {self.path}")
-        with open(self.path, 'wb') as f:
-            dump(self.model, f)
+        dump(self.model, self.path.open('wb'))
         log.info("Model saved successfully.")
 
     def load_model(self):
@@ -60,10 +55,9 @@ class Model(ABC):
         Load model using name from ./models/
         """
         log.info(f"Loading model: {self.name} from {self.path}")
-        if not os.path.exists(self.path):
+        if not self.path.exists():
             raise FileNotFoundError(f"Model file {self.path} does not exist.")
-        with open(self.path, 'rb') as f:
-            self.model = load(f)
+        self.model = load(self.path.open('rb'))
         log.info("Model loaded successfully.")
 
     def train(self):

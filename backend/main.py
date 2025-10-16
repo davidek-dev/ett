@@ -1,4 +1,3 @@
-import os
 import debugpy
 from utils.config import config
 if __name__ == "__main__":
@@ -37,16 +36,14 @@ def _load_models_from_disk():
         log.info(f"--- Lade Modelle & Artefakte aus '{config.ARTEFACTS_DIR}' in den API-Speicher. ---")
         ml_models.clear()
         # Alle *_ensemble_data.pkl finden
-        for ensemble_path in glob.glob(os.path.join(config.ARTEFACTS_DIR, '*_ensemble_data.pkl')):
-            dataset_name = os.path.basename(ensemble_path).replace('_ensemble_data.pkl', '')
-            scaler_path = os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_knn_scaler.pkl")
+        for ensemble_path in config.ARTEFACTS_DIR.glob('*_ensemble_data.pkl'):
+            dataset_name = ensemble_path.stem.replace('_ensemble_data', '')
+            scaler_path = config.ARTEFACTS_DIR / f"{dataset_name}_knn_scaler.pkl"
             # Ensemble-Daten laden
-            with open(ensemble_path, 'rb') as f:
-                ensemble_data = pickle.load(f)
+            ensemble_data = pickle.load(ensemble_path.open('rb'))
             scaler = None
-            if os.path.exists(scaler_path):
-                with open(scaler_path, 'rb') as f:
-                    scaler = pickle.load(f)
+            if scaler_path.exists():
+                scaler = pickle.load(scaler_path.open('rb'))
             ml_models[dataset_name] = {
                 "ensemble_data": ensemble_data,
                 "knn_scaler": scaler
@@ -58,15 +55,15 @@ def _load_models_from_disk():
 
 def retrain_models_task():
     # Alle CSV-Dateien im aktuellen Verzeichnis durchgehen
-    for csv_path in glob.glob("./datasets/*.csv"):
-        dataset_name = os.path.splitext(os.path.basename(csv_path))[0]
+    for csv_path in config.DATASETS_DIR.glob("*.csv"):
+        dataset_name = csv_path.stem
         run_training_pipeline(dataset_name)
     _load_models_from_disk()  # Nach dem Training neue Modelle laden
 
 
 @app.on_event("startup")
 def startup_event():
-    os.makedirs(config.ARTEFACTS_DIR, exist_ok=True)
+    config.ARTEFACTS_DIR.mkdir(parents=True, exist_ok=True)
     _load_models_from_disk()  # Lade vorhandene Modelle
 
     # Prüfe ENV-Variable

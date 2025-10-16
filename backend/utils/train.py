@@ -1,7 +1,4 @@
-import os
-import pickle
-import glob
-from pathlib import Path
+from pickle import dump
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -57,16 +54,13 @@ def find_best_ensemble_weights(y_true, model_predictions, step=0.01, min_weight=
 
 
 def get_data(dataset_name):
-    CSV_PATH = os.path.join("datasets", f"{dataset_name}.csv")
-
     if config.FORCE_RETRAIN:
-            for f in glob.glob(os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_*.pkl")):
-                os.remove(f)
+            for f in config.ARTEFACTS_DIR.glob(f"{dataset_name}_*.pkl"):
+                f.unlink()
             log.info(f"Alte Artefakte für {dataset_name} gelöscht (FORCE_RETRAIN aktiv).")
 
-
     log.info(f"Verarbeite Datensatz: {dataset_name}")
-    csv_path = Path(CSV_PATH)
+    csv_path = config.DATASETS_DIR / f"{dataset_name}.csv"
     original_df = read_csv(csv_path)
     clean_df = process_dataframe(original_df, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination', 'd'])
     clean_df = add_ml_features(clean_df)
@@ -78,8 +72,6 @@ def get_data(dataset_name):
     return original_df, clean_df
 
 def run_training_pipeline(dataset_name):
-    CSV_PATH = os.path.join("datasets", f"{dataset_name}.csv")
-
     original_df, clean_df = get_data(dataset_name)
     feature_cols = [
         'distance_to_target',  # Restdistanz (wichtigster!)
@@ -137,12 +129,12 @@ def run_training_pipeline(dataset_name):
     log.info(f"Beste Ensemble-Gewichte gefunden: {best_weights}")
 
     log.info(f"Speichere zusätzliche Artefakte in '{config.ARTEFACTS_DIR}'...")
-    with open(os.path.join(config.ARTEFACTS_DIR, f'{dataset_name}_knn_scaler.pkl'), 'wb') as f:
-        pickle.dump(scaler, f)
+    scaler_path = config.ARTEFACTS_DIR / f"{dataset_name}_knn_scaler.pkl"
+    dump(scaler, scaler_path.open('wb'))
 
     ensemble_data = {'weights': best_weights, 'features': feature_cols, 'models': trained_models}
-    with open(os.path.join(config.ARTEFACTS_DIR, f'{dataset_name}_ensemble_data.pkl'), 'wb') as f:
-        pickle.dump(ensemble_data, f)
+    ensemble_path = config.ARTEFACTS_DIR / f"{dataset_name}_ensemble_data.pkl"
+    dump(ensemble_data, ensemble_path.open('wb'))
     log.info("Zusätzliche Artefakte erfolgreich gespeichert.")
 
     generate_all_reports(original_df, clean_df, dataset_name)

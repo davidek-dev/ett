@@ -1,5 +1,3 @@
-import glob
-import os
 import matplotlib.pyplot as plt
 import pandas as pd
 from utils.config import config
@@ -9,9 +7,9 @@ from utils.log import log
 def evaluate_models(ensemble_datas: list):
     for dataset_name, data in ensemble_datas.items():
         ensemble_data = data["ensemble_data"]
-        eval_path = os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_evaluation.pkl")
+        eval_path = config.ARTEFACTS_DIR / f"{dataset_name}_evaluation.pkl"
 
-        if not os.path.exists(eval_path) or config.FORCE_EVAL:
+        if not eval_path.exists() or config.FORCE_EVAL:
             log.info(f"Starte Evaluation für {dataset_name}...")
 
             df = ensemble_data["models"][0].features["test_scaled"].copy()
@@ -31,10 +29,10 @@ def evaluate_models(ensemble_datas: list):
             df = df.sort_values(by="journey_progress", ascending=True)
 
             from pickle import dump
-            dump(df, open(eval_path, "wb"))
+            dump(df, eval_path.open("wb"))
 
         from pickle import load
-        df = load(open(eval_path, "rb"))
+        df = load(eval_path.open("rb"))
         error_df = df.filter(regex="(journey_progress|error)$", axis=1)
         error_df = error_df.abs()
 
@@ -50,5 +48,5 @@ def evaluate_models(ensemble_datas: list):
                 plt.title(f"Prediction Error for {model.name} on {dataset_name}")
                 plt.legend()
                 plt.grid()
-                plt.savefig(os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_{model.name}_error_plot.png"))
+                plt.savefig(config.ARTEFACTS_DIR / f"{dataset_name}_{model.name}_error_plot.png")
                 plt.close()

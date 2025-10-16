@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from typing import Self
 from utils.log import log
 
@@ -16,9 +17,9 @@ def env(var_name: str, default: object) -> object:
 
 class Config:
     _existing_instance = None
-    ARTEFACTS_DIR = "artefacts"
-    DATASETS_DIR = "datasets"
-    REPORTS_DIR = "reports"
+    ARTEFACTS_DIR = Path("artefacts")
+    DATASETS_DIR = Path("datasets")
+    REPORTS_DIR = Path("reports")
     FORCE_EVAL = env("FORCE_EVAL", False)
     FORCE_REBUILD = env("FORCE_REBUILD", False)
     FORCE_RETRAIN = env("FORCE_RETRAIN", False)
