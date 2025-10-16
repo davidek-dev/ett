@@ -1,15 +1,9 @@
-from pathlib import Path
 import pandas as pd
+import warnings
 from ydata_profiling import ProfileReport
 import sweetviz as sv
-from .log import log
-import numpy as np
-import warnings
+from utils.log import log
 from utils.config import config
-
-#numpy warning
-if not hasattr(np, 'VisibleDeprecationWarning'):
-    np.VisibleDeprecationWarning = DeprecationWarning
 
 def create_profiling_report(df, html_path, title):
     """ Erstellt einen ydata-profiling Bericht. """
@@ -20,7 +14,7 @@ def create_profiling_report(df, html_path, title):
                 warnings.filterwarnings("ignore", category=DeprecationWarning)
                 profile = ProfileReport(df, title=title, explorative=True)
                 profile.to_file(html_path)
-            log.info(f"Profiling-Bericht erfolgreich erstellt.")
+            log.info("Profiling-Bericht erfolgreich erstellt.")
         except Exception as e:
             log.error(f"Fehler beim Erstellen des Profiling-Berichts {html_path}: {str(e)}")
     else:
@@ -34,7 +28,7 @@ def create_sweetviz_report(df_original, df_cleaned, html_path):
             common_columns = list(set(df_original.columns) & set(df_cleaned.columns))
             report = sv.compare([df_original[common_columns], "Original"], [df_cleaned, "Bereinigt"])
             report.show_html(html_path, layout='vertical')
-            log.info(f"Sweetviz-Bericht erfolgreich erstellt.")
+            log.info("Sweetviz-Bericht erfolgreich erstellt.")
         except Exception as e:
             log.error(f"Fehler beim Erstellen des Sweetviz-Berichts {html_path}: {str(e)}")
     else:

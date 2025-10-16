@@ -4,4 +4,4 @@
 ['remote "s3"']
     endpointurl = https://s3.lennartbrandin.com
     url = s3://ett/
-    allow_anonymous_login = true
+    #allow_anonymous_login = true

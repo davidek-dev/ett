@@ -1,10 +1,8 @@
 import matplotlib.pyplot as plt
-import pandas as pd
 from utils.config import config
-from utils.train import get_data
 from utils.log import log
 
-def evaluate_models(ensemble_datas: list):
+def evaluate_models(ensemble_datas: dict):
     for dataset_name, data in ensemble_datas.items():
         ensemble_data = data["ensemble_data"]
         eval_path = config.ARTEFACTS_DIR / f"{dataset_name}_evaluation.pkl"
@@ -14,10 +12,7 @@ def evaluate_models(ensemble_datas: list):
 
             df = ensemble_data["models"][0].features["test_scaled"].copy()
 
-            #df = get_data(dataset_name)[1]
-            #df["x"] = (pd.to_datetime(df["EndTime"]) - pd.to_datetime(df["time"])).dt.total_seconds() / 60 # Remaining travel time
             # Evaluate each model and collect results
-
             for model in ensemble_data["models"]:
                 log.debug(f"Evaluiere model: {model.name} on {len(df)} samples")
                 predict_df = model.predict(model.features["test_scaled"], prediction_col=model.name)

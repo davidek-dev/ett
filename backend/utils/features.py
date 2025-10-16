@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from .log import log
+from utils.log import log
 
 def haversine_distance(start_lat, start_lon, end_lat, end_lon):
     """

@@ -1,9 +1,9 @@
 import re
-from io import StringIO
+import tempfile
 import pandas as pd
-from utils.log import log
-from sklearn.ensemble import IsolationForest
 from pathlib import Path
+from sklearn.ensemble import IsolationForest
+from utils.log import log
 
 def read_csv(csv_path: Path) -> pd.DataFrame:
     """
@@ -11,10 +11,15 @@ def read_csv(csv_path: Path) -> pd.DataFrame:
     """
     regex = r"'HAMBURG,GERMANY'"
     file_content = csv_path.read_text()
-    
     cleaned_content = re.sub(regex, "HAMBURG", file_content)
 
-    df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='skip', low_memory=False)
+    # Write cleaned content to a temporary file and let pandas read from it.
+    # This avoids using StringIO and keeps memory usage reasonable for large files.
+    with tempfile.NamedTemporaryFile(mode='w+', suffix='.csv', delete=True) as tmp:
+        tmp.write(cleaned_content)
+        tmp.flush()
+        df = pd.read_csv(tmp.name, on_bad_lines='skip', low_memory=False)
+
     return df
 
 def remove_duplicates(df: pd.DataFrame, subset=None, keep='first', inplace=False):
@@ -116,10 +121,10 @@ def process_dataframe(df: pd.DataFrame, columns_to_drop=None) -> pd.DataFrame:
 
     if columns_to_drop:
         df_processed = drop_features(df_processed, columns_to_drop)
-        log.info(f"Unnötige Spalten entfernt.")
+        log.info("Unnötige Spalten entfernt.")
     
     df_processed = convert_data_types(df_processed)
-    log.info(f"Datentypen konvertiert.")
+    log.info("Datentypen konvertiert.")
 
     df_processed = clean_vessel_data(df_processed)
     log.info(f"Nach erster Bereinigung: {len(df_processed)} Einträge.")

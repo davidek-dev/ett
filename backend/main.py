@@ -5,18 +5,12 @@ if __name__ == "__main__":
         debugpy.listen(("0.0.0.0" , 5678))
         debugpy.wait_for_client()
 
-import pickle
+import pandas as pd
 import io
 import traceback
-import glob
-from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
+import pickle
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
-import pandas as pd
-
-import xgboost as xgb
-from sklearn.neighbors import KNeighborsRegressor
-from sklearn.linear_model import LinearRegression  # <-- Import hinzufügen
-
 from utils.train import run_training_pipeline
 from utils.evaluate import evaluate_models
 from utils.log import log

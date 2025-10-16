@@ -1,11 +1,16 @@
 import numpy as np
 import pandas as pd
-
 from utils.model import Model
 from utils.log import log
 
-from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.linear_model import LinearRegression
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn import ensemble
+from sklearn.svm import SVR
+import xgboost as xgb
+import optuna
+
 class LinearRegressionModel(Model):
     """
     Lineares Regressionsmodell zur Vorhersage der Reisezeit basierend auf den gegebenen Features.
@@ -17,7 +22,6 @@ class LinearRegressionModel(Model):
         self.model = LinearRegression()
         self.model.fit(self.features["train_scaled"], self.features["target_train"])
 
-from sklearn.neighbors import KNeighborsRegressor
 class KNNRegressionModel(Model):
     """
     KNN Regression Model for predicting travel time based on features, dataset_name.
@@ -30,7 +34,6 @@ class KNNRegressionModel(Model):
         self.model = KNeighborsRegressor(self.n_neighbors)
         self.model.fit(self.features["train_scaled"], self.features["target_train"])
 
-from sklearn import ensemble
 class RandomForestRegressorModel(Model):
     """
     Random Forest Regressor Model for predicting travel time based on features, dataset_name.
@@ -48,7 +51,6 @@ class RandomForestRegressorModel(Model):
         )
         self.model.fit(self.features["train_scaled"], self.features["target_train"])
 
-from sklearn.svm import SVR
 class SupportVectorRegressionModel(Model):
     """
     Support Vector Regression Model for predicting travel time based on features, dataset_name.
@@ -79,10 +81,6 @@ class SupportVectorRegressionModel(Model):
         self.model = SVR(kernel=self.kernel)
         self.model.fit(X, y)
 
-import xgboost as xgb
-from xgboost.callback import EarlyStopping
-import optuna
-from sklearn.metrics import mean_absolute_error
 class XGBoostRegressorModel(Model):
     """
     XGBoost Regressor Model for predicting travel time based on features, dataset_name.

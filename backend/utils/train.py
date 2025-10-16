@@ -1,9 +1,9 @@
 from pickle import dump
 import pandas as pd
 import numpy as np
+from itertools import product
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
-from itertools import product
 from sklearn.metrics import mean_absolute_error
 
 from utils.config import config
