@@ -1,0 +1,5 @@
+outs:
+- md5: a951f7af984a7f5ea9fea28a087b1a84
+  size: 94205478
+  hash: md5
+  path: fixed_bremerhaven_hamburg.csv

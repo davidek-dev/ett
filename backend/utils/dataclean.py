@@ -3,17 +3,16 @@ from io import StringIO
 import pandas as pd
 from utils.log import log
 from sklearn.ensemble import IsolationForest
+from pathlib import Path
 
-def read_csv(csv_path: str) -> pd.DataFrame:
+def read_csv(csv_path: Path) -> pd.DataFrame:
     """
     Liest eine CSV-Datei und behebt ein spezifisches Problem mit extra Spalten.
     """
     regex = r"'HAMBURG,GERMANY'"
-    with open(csv_path, 'r') as f:
-        file_content = f.read()
+    file_content = csv_path.read_text()
     
     cleaned_content = re.sub(regex, "HAMBURG", file_content)
-    
 
     df = pd.read_csv(StringIO(cleaned_content), on_bad_lines='skip', low_memory=False)
     return df
@@ -126,6 +125,6 @@ def process_dataframe(df: pd.DataFrame, columns_to_drop=None) -> pd.DataFrame:
     log.info(f"Nach erster Bereinigung: {len(df_processed)} Einträge.")
     
     df_processed = remove_anomalies(df_processed)
-    log.info(f"Finale Daten nach Anomalie-Entfernung: {len(df_processed)} Einträge.")    
+    log.info(f"Finale Daten nach Anomalie-Entfernung: {len(df_processed)} Einträge.")
 
     return df_processed

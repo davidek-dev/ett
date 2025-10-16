@@ -1,0 +1,5 @@
+outs:
+- md5: 51008956c758cce24dfd00ba42ddaba8
+  size: 131092042
+  hash: md5
+  path: fixed_felixstowe_rotterdam.csv

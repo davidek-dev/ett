@@ -1,0 +1,5 @@
+outs:
+- md5: dcdc3f9371e34e17ad4d91689e51c826
+  size: 79212111
+  hash: md5
+  path: cleaned_bremerhaven_hamburg.csv

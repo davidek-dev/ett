@@ -1,6 +1,7 @@
 import os
 import pickle
 import glob
+from pathlib import Path
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -68,10 +69,15 @@ def get_data(DATASET_NAME):
 
 
     log.info(f"Verarbeite Datensatz: {DATASET_NAME}")
-    original_df = read_csv(CSV_PATH)
+    csv_path = Path(CSV_PATH)
+    original_df = read_csv(csv_path)
     clean_df = process_dataframe(original_df, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination', 'd'])
     clean_df = add_ml_features(clean_df)
     clean_df['travel_time'] = (pd.to_datetime(clean_df['EndTime']) - pd.to_datetime(clean_df['StartTime'])).dt.total_seconds() / 60
+    
+    # Export (not used later)
+    original_df.to_csv(csv_path.with_stem("fixed_" + csv_path.stem), index=False)
+    clean_df.to_csv(csv_path.with_stem("fixed_" + csv_path.stem), index=False)
     return original_df, clean_df
 
 def run_training_pipeline(DATASET_NAME):
