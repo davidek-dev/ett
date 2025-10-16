@@ -1,9 +1,8 @@
 import os
 import debugpy
-
-    
+from utils.config import config
 if __name__ == "__main__":
-    if os.getenv("DEBUG", "False").lower() == "true":
+    if config.DEBUG:
         debugpy.listen(("0.0.0.0" , 5678))
         debugpy.wait_for_client()
 
@@ -32,16 +31,15 @@ if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000)
 
 ml_models = {}
-ARTEFACTS_DIR = "artefacts"
 
 def _load_models_from_disk():
     try:
-        log.info(f"--- Lade Modelle & Artefakte aus '{ARTEFACTS_DIR}' in den API-Speicher. ---")
+        log.info(f"--- Lade Modelle & Artefakte aus '{config.ARTEFACTS_DIR}' in den API-Speicher. ---")
         ml_models.clear()
         # Alle *_ensemble_data.pkl finden
-        for ensemble_path in glob.glob(os.path.join(ARTEFACTS_DIR, '*_ensemble_data.pkl')):
+        for ensemble_path in glob.glob(os.path.join(config.ARTEFACTS_DIR, '*_ensemble_data.pkl')):
             dataset_name = os.path.basename(ensemble_path).replace('_ensemble_data.pkl', '')
-            scaler_path = os.path.join(ARTEFACTS_DIR, f"{dataset_name}_knn_scaler.pkl")
+            scaler_path = os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_knn_scaler.pkl")
             # Ensemble-Daten laden
             with open(ensemble_path, 'rb') as f:
                 ensemble_data = pickle.load(f)
@@ -68,11 +66,11 @@ def retrain_models_task():
 
 @app.on_event("startup")
 def startup_event():
-    os.makedirs(ARTEFACTS_DIR, exist_ok=True)
+    os.makedirs(config.ARTEFACTS_DIR, exist_ok=True)
     _load_models_from_disk()  # Lade vorhandene Modelle
 
     # Prüfe ENV-Variable
-    if os.environ.get("FORCE_RETRAIN", "false").lower() == "true" or not ml_models:
+    if config.FORCE_RETRAIN or not ml_models:
         retrain_models_task()
         evaluate_models(ml_models)
     evaluate_models(ml_models)  # Modelle evaluieren, falls vorhanden

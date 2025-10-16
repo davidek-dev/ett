@@ -11,7 +11,7 @@ services:
       - FRONTEND_STAGE=prod
       - FORCE_RETRAIN=false
       - FORCE_EVAL=false
-      - SVR_TRAIN_SIZE=None
+      - SVR_TRAIN_SIZE=0
     ports:
       - "8000:8000"
     volumes:

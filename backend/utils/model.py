@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from sklearn.metrics import mean_absolute_error, r2_score
 
 from utils.log import log
+from utils.config import config
 
 class Model(ABC):
     """
@@ -20,10 +21,11 @@ class Model(ABC):
         log.debug(f"Train/Test Split: {len(self.features['train'])} Training samples, {len(self.features['test'])} Test samples")
         
         # Cache-Check oder Training
-        force_retrain = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
         model_exists = os.path.exists(self.path)
         
-        if model_exists and not force_retrain:
+        model_exists = self.path.exists()
+
+        if model_exists and not config.FORCE_RETRAIN:
             log.info(f"Model {self.name} gefunden im Cache - lade aus Datei")
             try:
                 self.load_model()
@@ -34,7 +36,7 @@ class Model(ABC):
                 self.train()
                 self.save_model()
         else:
-            if force_retrain:
+            if config.FORCE_RETRAIN:
                 log.info(f"FORCE_RETRAIN=true - trainiere Model {self.name} neu")
             else:
                 log.info(f"Model {self.name} nicht im Cache gefunden - starte Training")

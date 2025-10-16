@@ -9,6 +9,7 @@ from sklearn.model_selection import train_test_split
 from itertools import product
 from sklearn.metrics import mean_absolute_error
 
+from utils.config import config
 from utils.dataclean import process_dataframe, read_csv
 from utils.log import log
 from utils.features import add_ml_features
@@ -55,20 +56,16 @@ def find_best_ensemble_weights(y_true, model_predictions, step=0.01, min_weight=
     return optimal_weights, lowest_mae
 
 
-def get_data(DATASET_NAME):
-    ARTEFACTS_DIR = "artefacts"
-    CSV_PATH = os.path.join("datasets", f"{DATASET_NAME}.csv")
-    FORCE_REBUILD = os.environ.get("FORCE_REBUILD", "false").lower() == "true"
-    USE_OPTUNA = os.environ.get('USE_OPTUNA', 'true').lower() == 'true'
-    FORCE_RETRAIN = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
+def get_data(dataset_name):
+    CSV_PATH = os.path.join("datasets", f"{dataset_name}.csv")
 
-    if FORCE_RETRAIN:
-            for f in glob.glob(os.path.join(ARTEFACTS_DIR, f"{DATASET_NAME}_*.pkl")):
+    if config.FORCE_RETRAIN:
+            for f in glob.glob(os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_*.pkl")):
                 os.remove(f)
-            log.info(f"Alte Artefakte für {DATASET_NAME} gelöscht (FORCE_RETRAIN aktiv).")
+            log.info(f"Alte Artefakte für {dataset_name} gelöscht (FORCE_RETRAIN aktiv).")
 
 
-    log.info(f"Verarbeite Datensatz: {DATASET_NAME}")
+    log.info(f"Verarbeite Datensatz: {dataset_name}")
     csv_path = Path(CSV_PATH)
     original_df = read_csv(csv_path)
     clean_df = process_dataframe(original_df, columns_to_drop=['StartPort', 'EndPort', 'shiptype' ,'Callsign', 'Name', 'AisSourcen', 'COG', 'Destination', 'd'])
@@ -80,13 +77,10 @@ def get_data(DATASET_NAME):
     clean_df.to_csv(csv_path.with_stem("fixed_" + csv_path.stem), index=False)
     return original_df, clean_df
 
-def run_training_pipeline(DATASET_NAME):
-    ARTEFACTS_DIR = "artefacts"
-    CSV_PATH = os.path.join("datasets", f"{DATASET_NAME}.csv")
-    FORCE_REBUILD = os.environ.get("FORCE_REBUILD", "false").lower() == "true"
-    USE_OPTUNA = os.environ.get('USE_OPTUNA', 'true').lower() == 'true'
+def run_training_pipeline(dataset_name):
+    CSV_PATH = os.path.join("datasets", f"{dataset_name}.csv")
 
-    original_df, clean_df = get_data(DATASET_NAME)
+    original_df, clean_df = get_data(dataset_name)
     feature_cols = [
         'distance_to_target',  # Restdistanz (wichtigster!)
         'journey_progress',    # Fortschritt der Reise (0.0 = Start, 1.0 = Ziel)
@@ -116,16 +110,10 @@ def run_training_pipeline(DATASET_NAME):
 
 
     log.info("--- Initialisiere Modelle (laden falls vorhanden, sonst Training) ---")
-    SVR_TRAIN_SIZE_RAW = os.environ.get("SVR_TRAIN_SIZE", "10000")
-    if SVR_TRAIN_SIZE_RAW.lower() == "none":
-        SVR_TRAIN_SIZE = None
-    else:
-        SVR_TRAIN_SIZE = int(SVR_TRAIN_SIZE_RAW)
-        
     model_classes_to_train = [
         LinearRegressionModel, 
         KNNRegressionModel, 
-        (SupportVectorRegressionModel, {"train_size": SVR_TRAIN_SIZE}),  # als Tupel mit Parametern
+        (SupportVectorRegressionModel, {"train_size": config.SVR_TRAIN_SIZE}),  # als Tupel mit Parametern
         RandomForestRegressorModel, 
         XGBoostRegressorModel
     ]
@@ -136,11 +124,11 @@ def run_training_pipeline(DATASET_NAME):
     for model_class in model_classes_to_train:
         if isinstance(model_class, tuple):
             cls, params = model_class
-            model_instance = cls(features_set, DATASET_NAME, **params)
+            model_instance = cls(features_set, dataset_name, **params)
         elif model_class == XGBoostRegressorModel:
-            model_instance = model_class(features_set, DATASET_NAME, use_optuna=USE_OPTUNA)
+            model_instance = model_class(features_set, dataset_name, use_optuna=config.USE_OPTUNA)
         else:
-            model_instance = model_class(features_set, DATASET_NAME)
+            model_instance = model_class(features_set, dataset_name)
 
         trained_models.append(model_instance)
         model_predictions_on_test.append(model_instance.predictions)
@@ -148,13 +136,13 @@ def run_training_pipeline(DATASET_NAME):
     best_weights, _ = find_best_ensemble_weights(y_test, model_predictions_on_test, step=0.1, min_weight=0, max_weight=0.4)
     log.info(f"Beste Ensemble-Gewichte gefunden: {best_weights}")
 
-    log.info(f"Speichere zusätzliche Artefakte in '{ARTEFACTS_DIR}'...")
-    with open(os.path.join(ARTEFACTS_DIR, f'{DATASET_NAME}_knn_scaler.pkl'), 'wb') as f:
+    log.info(f"Speichere zusätzliche Artefakte in '{config.ARTEFACTS_DIR}'...")
+    with open(os.path.join(config.ARTEFACTS_DIR, f'{dataset_name}_knn_scaler.pkl'), 'wb') as f:
         pickle.dump(scaler, f)
 
     ensemble_data = {'weights': best_weights, 'features': feature_cols, 'models': trained_models}
-    with open(os.path.join(ARTEFACTS_DIR, f'{DATASET_NAME}_ensemble_data.pkl'), 'wb') as f:
+    with open(os.path.join(config.ARTEFACTS_DIR, f'{dataset_name}_ensemble_data.pkl'), 'wb') as f:
         pickle.dump(ensemble_data, f)
     log.info("Zusätzliche Artefakte erfolgreich gespeichert.")
 
-    generate_all_reports(original_df, clean_df, DATASET_NAME, force_rebuild=os.environ.get("FORCE_REBUILD", "false").lower() == "true")
+    generate_all_reports(original_df, clean_df, dataset_name)

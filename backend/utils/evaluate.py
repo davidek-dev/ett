@@ -2,22 +2,21 @@ import glob
 import os
 import matplotlib.pyplot as plt
 import pandas as pd
+from utils.config import config
 from utils.train import get_data
 from utils.log import log
 
 def evaluate_models(ensemble_datas: list):
-    ARTEFACTS_DIR = "artefacts"
-
-    for DATASET_NAME, data in ensemble_datas.items(): 
+    for dataset_name, data in ensemble_datas.items():
         ensemble_data = data["ensemble_data"]
-        eval_path = os.path.join(ARTEFACTS_DIR, f"{DATASET_NAME}_evaluation.pkl")
+        eval_path = os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_evaluation.pkl")
 
-        if not os.path.exists(eval_path) or os.environ.get("FORCE_EVAL", "false").lower() == "true":
-            log.info(f"Starte Evaluation für {DATASET_NAME}...")
+        if not os.path.exists(eval_path) or config.FORCE_EVAL:
+            log.info(f"Starte Evaluation für {dataset_name}...")
 
             df = ensemble_data["models"][0].features["test_scaled"].copy()
 
-            #df = get_data(DATASET_NAME)[1]
+            #df = get_data(dataset_name)[1]
             #df["x"] = (pd.to_datetime(df["EndTime"]) - pd.to_datetime(df["time"])).dt.total_seconds() / 60 # Remaining travel time
             # Evaluate each model and collect results
 
@@ -43,13 +42,13 @@ def evaluate_models(ensemble_datas: list):
             error_col = f"{model.name}-error"
             if error_col in error_df.columns:
                 avg_error = error_df[error_col].mean()
-                log.info(f"Durchschnittlicher Fehler für {model.name} auf {DATASET_NAME}: {avg_error:.2f} Minuten")
+                log.info(f"Durchschnittlicher Fehler für {model.name} auf {dataset_name}: {avg_error:.2f} Minuten")
                 plt.figure(figsize=(10, 6))
                 plt.plot(error_df["journey_progress"], error_df[error_col], label=model.name)
                 plt.xlabel("Journey progress (%)")
                 plt.ylabel("Prediction Error (minutes)")
-                plt.title(f"Prediction Error for {model.name} on {DATASET_NAME}")
+                plt.title(f"Prediction Error for {model.name} on {dataset_name}")
                 plt.legend()
                 plt.grid()
-                plt.savefig(os.path.join(ARTEFACTS_DIR, f"{DATASET_NAME}_{model.name}_error_plot.png"))
+                plt.savefig(os.path.join(config.ARTEFACTS_DIR, f"{dataset_name}_{model.name}_error_plot.png"))
                 plt.close()
