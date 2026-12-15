@@ -218,16 +218,11 @@ its free allowance.
    PROJECT_ID=<project> BILLING_ACCOUNT=<id> BUDGET=1EUR ./infra/gcp/setup.sh
    ```
    and test the kill switch with the dry-run command it prints.
-3. **GitHub** (Settings > Secrets and variables > Actions > Variables): add the variables printed
-   by the setup script, plus:
-
-   | Name | Example |
-   |---|---|
-   | `FRONTEND_ORIGIN` | `https://ett-predictor.netlify.app` (allowed CORS origin of the API) |
-   | `FRONTEND_PREVIEW_ORIGIN_REGEX` | `^https://[a-z0-9-]+--ett-predictor\.netlify\.app$` (deploy previews) |
-   | `HF_MODEL_REPO`, `HF_MODEL_REVISION` | optional, see step 1; otherwise `storage/artefacts` is used |
-
-   Optional secret `HF_TOKEN`, only for a private model repo.
+3. **Workflow settings:** put the values printed by the setup script into the `env` block of
+   [`deploy-api.yml`](.github/workflows/deploy-api.yml), along with the Netlify origin. None of
+   them are secret; repository variables with the same names (`GCP_PROJECT_ID`, ...) override
+   them. Optional: `HF_MODEL_REPO` and `HF_MODEL_REVISION` (step 1, otherwise
+   `storage/artefacts` is used) and the secret `HF_TOKEN` for a private model repo.
 4. **Netlify:** "Add new project" > "Import an existing project" > GitHub > this repository, base
    directory `frontend`. Everything else comes from `netlify.toml`; set `VITE_API_URL` there to
    your Cloud Run URL. For the map, register the site's domain in the Stadia Maps dashboard.
