@@ -23,7 +23,9 @@ export default function Layout({
   setIsSeaMapVisible,
 }: LayoutProps) {
   return (
-    <SidebarProvider className="bg-sidebar">
+    // Exactly the viewport below the 88px header: the page itself never scrolls, only the
+    // map pans and the sidebar details scroll.
+    <SidebarProvider className="bg-sidebar h-[calc(100svh-88px)] min-h-0 overflow-hidden">
       <AppSidebar
         shipData={shipData}
         prediction={prediction}
@@ -32,7 +34,7 @@ export default function Layout({
       />
       <SidebarTrigger />
 
-      <SidebarInset className="relative">{children}</SidebarInset>
+      <SidebarInset className="relative min-h-0 overflow-hidden">{children}</SidebarInset>
     </SidebarProvider>
   );
 }

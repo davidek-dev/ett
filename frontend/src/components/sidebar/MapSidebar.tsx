@@ -84,11 +84,10 @@ export function AppSidebar({
     const lastShipPoint = [lastLon, lastLat];
     const routeLine = turf.lineString(routeGeoJson.geometry.coordinates);
     const nearest = turf.nearestPointOnLine(routeLine, lastShipPoint);
-    const startPoint = routeGeoJson.geometry.coordinates[0];
-    const endPoint =
-      routeGeoJson.geometry.coordinates[
-        routeGeoJson.geometry.coordinates.length - 1
-      ];
+    // The route files are drawn in one direction only; use the trip's own ports so that
+    // covered and remaining distance are not swapped (e.g. Felixstowe -> Rotterdam).
+    const startPoint = [Number(routeInfo?.StartLongitude), Number(routeInfo?.StartLatitude)];
+    const endPoint = [Number(routeInfo?.EndLongitude), Number(routeInfo?.EndLatitude)];
 
     const coveredLine = turf.lineSlice(
       startPoint,
@@ -131,11 +130,13 @@ export function AppSidebar({
       : null;
 
   return (
-    <Sidebar>
-      <SidebarContent className="flex h-full flex-col">
+    // The sidebar starts below the 88px page header and ends at the bottom of the viewport.
+    <Sidebar className="top-[88px] h-[calc(100svh-88px)]">
+      <SidebarContent className="flex h-full flex-col overflow-hidden">
         <SiteHeader />
 
-        <div className="flex-1 overflow-y-auto">
+        {/* Scrolls on its own and fades out at both edges, ending just above the footer line. */}
+        <div className="min-h-0 flex-1 overflow-y-auto pt-3 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem,black_calc(100%-2.5rem),transparent)]">
           {!shipData || shipData.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-4 text-center h-full">
               <h3 className="mb-2 text-lg font-semibold">No Data Available</h3>
@@ -334,7 +335,7 @@ export function AppSidebar({
           )}
         </div>
 
-        <SidebarFooter className="mt-auto mb-[90px] border-t border-border bg-sidebar p-4 space-y-4">
+        <SidebarFooter className="shrink-0 border-t border-border bg-sidebar p-4 space-y-4">
           <Link to="/" className="block w-full">
             <Button
               variant="outline"

@@ -43,7 +43,7 @@ const DemoSamples = () => {
   };
 
   return (
-    <section className="mt-6 flex w-full flex-col items-center gap-2" aria-labelledby="demo-heading">
+    <section className="flex w-full flex-col items-center gap-2" aria-labelledby="demo-heading">
       <p id="demo-heading" className="text-sm text-muted-foreground">
         No AIS file at hand? Try a sample voyage from a test trip the models never saw:
       </p>
