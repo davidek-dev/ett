@@ -7,10 +7,10 @@ of the route is already covered. A React web app lets you upload an AIS message,
 individual models and follow the ship on a nautical map.
 
 [![CI](https://github.com/davidek-dev/ett/actions/workflows/ci.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/ci.yml)
-[![Deploy](https://github.com/davidek-dev/ett/actions/workflows/deploy.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/deploy.yml)
+[![Deploy API](https://github.com/davidek-dev/ett/actions/workflows/deploy-api.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/deploy-api.yml)
 
-**Live demo:** https://ett.davidek.dev - no AIS file needed, the start page offers sample voyages
-from trips the models never saw during training.
+**Live demo:** https://ett-predictor.netlify.app - no AIS file needed, the start page offers sample
+voyages from trips the models never saw during training.
 
 Supported routes: Bremerhaven - Hamburg and Felixstowe - Rotterdam.
 
@@ -100,8 +100,9 @@ backend/
   tests/          pytest suite with synthetic AIS data
 frontend/         React + TypeScript (Vite, Tailwind, shadcn/ui, Recharts, Leaflet)
   public/samples/ demo AIS messages from held-out test trips
+  public/reports/ data reports (ydata-profiling, Sweetviz)
 infra/gcp/        one-time Google Cloud setup incl. budget kill switch
-storage/          local datasets, artefacts and reports (not committed)
+storage/          trained model artefacts; raw datasets stay local (not committed)
 .github/workflows CI and deployment
 ```
 
