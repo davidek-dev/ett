@@ -20,9 +20,15 @@ const ETT = () => {
   const safeCsvData = csvData || [];
 
   return (
-    <div className="flex w-full flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
-      <div className="w-full max-w-4xl mx-auto space-y-8">
-        <div className="text-center space-y-3 mb-8">
+    // Fills the viewport below the 88px header. Without a file the content sits a bit above the
+    // centre so that the opened demo menus still fit on a 1080p screen without scrolling.
+    <div
+      className={`flex w-full flex-col items-center bg-background text-foreground p-4 min-h-[calc(100svh-88px)] ${
+        fileName ? "justify-center" : "justify-start pt-[6vh] [@media(max-height:800px)]:pt-2"
+      }`}
+    >
+      <div className="w-full max-w-4xl mx-auto space-y-6">
+        <div className="text-center space-y-3">
           <h1 className="text-4xl font-bold">Estimated Time of Travel</h1>
           <p className="text-muted-foreground">
             Upload an AIS message and an ensemble of five machine learning

@@ -28,7 +28,7 @@ train = [
     "optuna>=4.1",
     "sweetviz>=2.3",
     "ydata-profiling>=4.12",
-    "setuptools>=75",
+    "setuptools>=75,<81",  # ydata-profiling still imports pkg_resources
 ]
 
 [tool.uv]

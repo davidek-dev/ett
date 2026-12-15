@@ -7,10 +7,10 @@ of the route is already covered. A React web app lets you upload an AIS message,
 individual models and follow the ship on a nautical map.
 
 [![CI](https://github.com/davidek-dev/ett/actions/workflows/ci.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/ci.yml)
-[![Deploy](https://github.com/davidek-dev/ett/actions/workflows/deploy.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/deploy.yml)
+[![Deploy API](https://github.com/davidek-dev/ett/actions/workflows/deploy-api.yml/badge.svg)](https://github.com/davidek-dev/ett/actions/workflows/deploy-api.yml)
 
-**Live demo:** https://ett.davidek.dev - no AIS file needed, the start page offers sample voyages
-from trips the models never saw during training.
+**Live demo:** https://ett-predictor.netlify.app - no AIS file needed, the start page offers sample
+voyages from trips the models never saw during training.
 
 Supported routes: Bremerhaven - Hamburg and Felixstowe - Rotterdam.
 
@@ -100,8 +100,9 @@ backend/
   tests/          pytest suite with synthetic AIS data
 frontend/         React + TypeScript (Vite, Tailwind, shadcn/ui, Recharts, Leaflet)
   public/samples/ demo AIS messages from held-out test trips
+  public/reports/ data reports (ydata-profiling, Sweetviz)
 infra/gcp/        one-time Google Cloud setup incl. budget kill switch
-storage/          local datasets, artefacts and reports (not committed)
+storage/          trained model artefacts; raw datasets stay local (not committed)
 .github/workflows CI and deployment
 ```
 
@@ -128,7 +129,14 @@ The currently deployed models are also stored in `storage/artefacts/`, so you ca
 and start the API right away.
 
 Useful options: `--optuna` (tune XGBoost, slower), `--svr-train-size 0` (SVR on all rows, very
-slow), `--reports ../storage/reports` (ydata-profiling and Sweetviz data reports).
+slow).
+
+The "Data Reports" pages of the web app (ydata-profiling of the raw and the cleaned data, plus a
+Sweetviz comparison per route) are generated with:
+
+```bash
+uv run --group train python -m training.reports --out ../frontend/public/reports
+```
 
 To try the pipeline without the real data, generate synthetic AIS data:
 
@@ -210,7 +218,7 @@ its free allowance.
    ```bash
    cd backend
    HF_TOKEN=hf_... uv run python -m training.publish --repo <user>/ett-models \
-       --dir ../storage/artefacts --reports ../storage/reports
+       --dir ../storage/artefacts
    ```
    Note the printed commit hash.
 2. **Google Cloud:** create a project and a billing account, then run (e.g. in Cloud Shell):

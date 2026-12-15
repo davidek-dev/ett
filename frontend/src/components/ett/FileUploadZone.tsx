@@ -20,7 +20,7 @@ const FileUploadZone = ({ onDrop, loading }: FileUploadZoneProps) => {
 
       <div
         {...getRootProps({
-          className: `w-full p-28 hover:border-1 rounded-lg text-center cursor-pointer transition-colors duration-300 backdrop-blur-lg
+          className: `w-full px-28 py-20 [@media(max-height:800px)]:py-12 hover:border-1 rounded-lg text-center cursor-pointer transition-colors duration-300 backdrop-blur-lg
           ${
             loading
               ? "bg-muted/50 text-muted-foreground cursor-not-allowed"

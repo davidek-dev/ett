@@ -2,11 +2,14 @@ import ETT from "@/ETT.tsx";
 import Menu from "./components/menu/Menu.tsx";
 import { ThemeProvider } from "@/components/menu/theme-provider";
 import { Routes, Route, useLocation } from "react-router-dom";
-import Docs from "./pages/Docs.tsx";
 import Ensemble from "./pages/Ensemble.tsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { Toaster } from "@/components/ui/sonner";
 import StaticMapPage from "./pages/Map.tsx";
+import { lazy, Suspense } from "react";
+
+// The docs page brings Markdown, syntax highlighting and Mermaid; load it only when opened.
+const Docs = lazy(() => import("./pages/Docs.tsx"));
 
 const AnimatedPage = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -41,7 +44,9 @@ function App() {
               path="/docs"
               element={
                 <AnimatedPage>
-                  <Docs />
+                  <Suspense fallback={null}>
+                    <Docs />
+                  </Suspense>
                 </AnimatedPage>
               }
             />
