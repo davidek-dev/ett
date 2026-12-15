@@ -178,7 +178,7 @@ Configuration via environment variables: `ETT_ARTEFACTS_DIR`, `ETT_HF_REPO` and
 
 | Part | Where | Cost |
 |---|---|---|
-| Web app | Netlify (free plan) | free, uses plan credits per deploy |
+| Web app | Netlify | free |
 | API | Google Cloud Run, `europe-west1`, scales to zero | within the free tier |
 | Model artefacts | Hugging Face model repository | free |
 
@@ -186,9 +186,9 @@ Two workflows deploy from `main`, each only when its part changes:
 
 - **Deploy API** (`backend/**`): runs the tests, builds the image with the artefacts from the
   pinned Hugging Face revision and deploys it to Cloud Run.
-- **Deploy web app** (`frontend/**`): runs the tests, builds the frontend against `API_URL` and
-  publishes it to Netlify. On the free plan every production deploy costs 15 of the 300 monthly
-  credits, so README-only changes do not trigger it; start it by hand when needed.
+- **Deploy web app** (`frontend/**`, `README.md`): runs the tests, builds the frontend against
+  `API_URL` in GitHub Actions and uploads the finished files to Netlify, so no Netlify build
+  minutes are used.
 
 ### Cost guards
 

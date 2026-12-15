@@ -1,14 +1,14 @@
 name: Deploy web app
 
-# Builds the frontend and publishes it to Netlify. Runs only when the frontend changes, because
-# every production deploy costs credits on Netlify's free plan (README "Deployment").
-# Start it by hand (Actions > Deploy web app > Run workflow) e.g. after README changes.
+# Builds the frontend in GitHub Actions and uploads the finished files to Netlify, so no Netlify
+# build minutes are used. Runs when the frontend or the README (shown on the Docs page) changes.
 
 on:
   push:
     branches: [main]
     paths:
       - "frontend/**"
+      - "README.md"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
