@@ -1,0 +1,106 @@
+name: Deploy API
+
+# Tests, then builds the API image with the pinned model artefacts and deploys it to Cloud Run.
+# Runs only when the backend changes. One-time setup: infra/gcp/setup.sh, see README "Deployment".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "storage/artefacts/**"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+  SERVICE: ett-api
+  IMAGE: ${{ vars.GCP_REGION || 'europe-west1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/ett/ett-api:${{ github.sha }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Cloud Run
+    needs: ci
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # keyless login to Google Cloud via Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use artefacts from the repository
+        if: vars.HF_MODEL_REPO == ''
+        run: cp -r storage/artefacts/*/ backend/artefacts/
+
+      - name: Download model artefacts from the Hugging Face Hub
+        if: vars.HF_MODEL_REPO != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install --quiet "huggingface_hub>=0.26"
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id="${{ vars.HF_MODEL_REPO }}",
+              revision="${{ vars.HF_MODEL_REVISION || 'main' }}",
+              local_dir="backend/artefacts",
+              allow_patterns=["*/manifest.json", "*/*.joblib", "*/*.ubj"],
+          )
+          PY
+
+      - run: test -n "$(ls backend/artefacts/*/manifest.json)"
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      # First cost guard: at most one instance, request-based billing (CPU only while a request
+      # runs), short timeout, scale to zero when idle. The second guard is the budget kill switch.
+      - name: Deploy to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}
+          flags: >-
+            --service-account=${{ vars.GCP_RUNTIME_SA }}
+            --allow-unauthenticated
+            --min-instances=0
+            --max-instances=1
+            --concurrency=20
+            --cpu=1
+            --memory=1Gi
+            --timeout=30
+            --cpu-throttling
+            --port=8080
+          env_vars: |-
+            ETT_CORS_ORIGINS=${{ vars.FRONTEND_ORIGIN }}
+            LOG_LEVEL=INFO
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            curl -fsS "${{ steps.deploy.outputs.url }}/api/health" && exit 0
+            sleep 5
+          done
+          exit 1

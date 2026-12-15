@@ -1,9 +1,7 @@
 name: CI
 
 on:
-  # main is tested by the Deploy workflow, which calls this one before deploying
   push:
-    branches-ignore: [main]
   pull_request:
   workflow_call:
 

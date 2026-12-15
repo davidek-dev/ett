@@ -1,0 +1,76 @@
+[
+  {
+    "route": "bremerhaven_hamburg",
+    "split": "trip",
+    "test": {
+      "linear": {
+        "mae": 46.35,
+        "rmse": 58.77,
+        "r2": 0.2181
+      },
+      "knn": {
+        "mae": 32.36,
+        "rmse": 46.15,
+        "r2": 0.5179
+      },
+      "svr": {
+        "mae": 38.61,
+        "rmse": 48.34,
+        "r2": 0.4712
+      },
+      "random_forest": {
+        "mae": 29.07,
+        "rmse": 48.12,
+        "r2": 0.4759
+      },
+      "xgboost": {
+        "mae": 34.2,
+        "rmse": 45.81,
+        "r2": 0.525
+      },
+      "ensemble": {
+        "mae": 32.07,
+        "rmse": 43.0,
+        "r2": 0.5815
+      }
+    },
+    "size_mb": 28.2
+  },
+  {
+    "route": "felixstowe_rotterdam",
+    "split": "trip",
+    "test": {
+      "linear": {
+        "mae": 62.83,
+        "rmse": 88.52,
+        "r2": 0.1478
+      },
+      "knn": {
+        "mae": 38.19,
+        "rmse": 64.05,
+        "r2": 0.5538
+      },
+      "svr": {
+        "mae": 49.12,
+        "rmse": 77.02,
+        "r2": 0.3549
+      },
+      "random_forest": {
+        "mae": 40.17,
+        "rmse": 71.76,
+        "r2": 0.4399
+      },
+      "xgboost": {
+        "mae": 37.62,
+        "rmse": 61.21,
+        "r2": 0.5925
+      },
+      "ensemble": {
+        "mae": 36.4,
+        "rmse": 60.22,
+        "r2": 0.6055
+      }
+    },
+    "size_mb": 32.6
+  }
+]

@@ -17,8 +17,6 @@ dist/
 # Model artefacts (published to the Hugging Face Hub, not to Git)
 backend/artefacts/*
 !backend/artefacts/.gitkeep
-storage/artefacts/*/
-storage/artefacts/summary_*.json
 
 # Misc
 .out/

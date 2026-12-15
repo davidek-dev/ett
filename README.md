@@ -28,7 +28,7 @@ flowchart LR
     end
     G -->|publish| H[(Hugging Face<br/>model repo)]
     H -->|baked into image| I[FastAPI on<br/>Cloud Run]
-    J[React app on<br/>GitHub Pages] -->|/api/predict| I
+    J[React app on<br/>Netlify] -->|/api/predict| I
 ```
 
 1. **Cleaning** ([`ett/dataclean.py`](backend/ett/dataclean.py)): parses the raw export, removes
@@ -124,6 +124,9 @@ uv run --group train python -m training.train \
     --samples-out ../frontend/public/samples   # optional: refresh the demo samples
 ```
 
+The currently deployed models are also stored in `storage/artefacts/`, so you can skip training
+and start the API right away.
+
 Useful options: `--optuna` (tune XGBoost, slower), `--svr-train-size 0` (SVR on all rows, very
 slow), `--reports ../storage/reports` (ydata-profiling and Sweetviz data reports).
 
@@ -175,21 +178,25 @@ Configuration via environment variables: `ETT_ARTEFACTS_DIR`, `ETT_HF_REPO` and
 
 | Part | Where | Cost |
 |---|---|---|
-| Web app | GitHub Pages | free |
+| Web app | Netlify (free plan) | free, uses plan credits per deploy |
 | API | Google Cloud Run, `europe-west1`, scales to zero | within the free tier |
 | Model artefacts | Hugging Face model repository | free |
 
-Every push to `main` runs the tests, builds the API image with the artefacts from the pinned
-Hugging Face revision, deploys it to Cloud Run, then builds the web app against the new API URL
-and publishes it to GitHub Pages.
+Two workflows deploy from `main`, each only when its part changes:
+
+- **Deploy API** (`backend/**`): runs the tests, builds the image with the artefacts from the
+  pinned Hugging Face revision and deploys it to Cloud Run.
+- **Deploy web app** (`frontend/**`): runs the tests, builds the frontend against `API_URL` and
+  publishes it to Netlify. On the free plan every production deploy costs 15 of the 300 monthly
+  credits, so README-only changes do not trigger it; start it by hand when needed.
 
 ### Cost guards
 
 Google Cloud has no built-in hard spending limit, so there are two layers:
 
-1. **Service limits** in [`deploy.yml`](.github/workflows/deploy.yml): one instance at most,
-   request-based billing (CPU only while a request runs), 1 vCPU / 1 GiB, 30 s timeout, 1 MB
-   upload limit, scale to zero when idle. A bug or a traffic spike cannot fan out into many
+1. **Service limits** in [`deploy-api.yml`](.github/workflows/deploy-api.yml): one instance at
+   most, request-based billing (CPU only while a request runs), 1 vCPU / 1 GiB, 30 s timeout,
+   1 MB upload limit, scale to zero when idle. A bug or a traffic spike cannot fan out into many
    instances.
 2. **Budget kill switch** from [`infra/gcp/setup.sh`](infra/gcp/setup.sh): a budget of 1 EUR
    sends e-mails at 50/90/100 % and publishes to Pub/Sub. A small function then unlinks billing
@@ -213,19 +220,23 @@ its free allowance.
    PROJECT_ID=<project> BILLING_ACCOUNT=<id> BUDGET=1EUR ./infra/gcp/setup.sh
    ```
    and test the kill switch with the dry-run command it prints.
-3. **GitHub:** Settings > Pages > Source "GitHub Actions". Add the repository variables printed
-   by the setup script plus:
+3. **Netlify:** create a site without connecting the Git repository ("Deploy manually"), so that
+   only the workflow deploys. Note its site ID and create a personal access token.
+4. **GitHub** (Settings > Secrets and variables > Actions): add the variables printed by the
+   setup script, plus:
 
-   | Variable | Example |
-   |---|---|
-   | `HF_MODEL_REPO` | `davidek-dev/ett-models` |
-   | `HF_MODEL_REVISION` | commit hash from step 1 |
-   | `FRONTEND_DOMAIN` | `ett.davidek.dev` (leave empty to use `<user>.github.io/ett`) |
-   | `FRONTEND_ORIGIN` | `https://ett.davidek.dev` (allowed CORS origin of the API) |
+   | Name | Type | Example |
+   |---|---|---|
+   | `HF_MODEL_REPO` | variable | `davidek-dev/ett-models` |
+   | `HF_MODEL_REVISION` | variable | commit hash from step 1 |
+   | `FRONTEND_ORIGIN` | variable | `https://ett.davidek.dev` (allowed CORS origin of the API) |
+   | `NETLIFY_AUTH_TOKEN` | secret | from step 3 |
+   | `NETLIFY_SITE_ID` | secret | from step 3 |
+   | `VITE_STADIA_API_KEY` | secret, optional | better: register the domain in the Stadia dashboard |
+   | `HF_TOKEN` | secret, optional | only for a private model repo |
 
-   Optional secrets: `VITE_STADIA_API_KEY` (better: register the domain in the Stadia dashboard
-   instead), `HF_TOKEN` (only for a private model repo).
-4. **Custom domain:** a `CNAME` record `ett` pointing to `<user>.github.io`.
+5. Run "Deploy API" and then "Deploy web app" once by hand (Actions tab).
+6. **Custom domain:** add it in the Netlify site settings and point the DNS record there.
 
 ## Tests and CI
 
