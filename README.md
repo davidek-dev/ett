@@ -178,17 +178,15 @@ Configuration via environment variables: `ETT_ARTEFACTS_DIR`, `ETT_HF_REPO` and
 
 | Part | Where | Cost |
 |---|---|---|
-| Web app | Netlify | free |
+| Web app | Netlify, built from GitHub | free |
 | API | Google Cloud Run, `europe-west1`, scales to zero | within the free tier |
 | Model artefacts | Hugging Face model repository | free |
 
-Two workflows deploy from `main`, each only when its part changes:
-
-- **Deploy API** (`backend/**`): runs the tests, builds the image with the artefacts from the
-  pinned Hugging Face revision and deploys it to Cloud Run.
-- **Deploy web app** (`frontend/**`, `README.md`): runs the tests, builds the frontend against
-  `API_URL` in GitHub Actions and uploads the finished files to Netlify, so no Netlify build
-  minutes are used.
+- **API:** the "Deploy API" workflow runs on changes to `backend/` or the model artefacts. It runs
+  the tests, builds the image and deploys it to Cloud Run.
+- **Web app:** Netlify is connected to the repository and builds `frontend/` itself
+  ([`netlify.toml`](frontend/netlify.toml)). Pushes to `main` go live, every pull request gets a
+  preview URL, and builds are skipped when neither the frontend nor the README changed.
 
 ### Cost guards
 
@@ -220,23 +218,21 @@ its free allowance.
    PROJECT_ID=<project> BILLING_ACCOUNT=<id> BUDGET=1EUR ./infra/gcp/setup.sh
    ```
    and test the kill switch with the dry-run command it prints.
-3. **Netlify:** create a site without connecting the Git repository ("Deploy manually"), so that
-   only the workflow deploys. Note its site ID and create a personal access token.
-4. **GitHub** (Settings > Secrets and variables > Actions): add the variables printed by the
-   setup script, plus:
+3. **GitHub** (Settings > Secrets and variables > Actions > Variables): add the variables printed
+   by the setup script, plus:
 
-   | Name | Type | Example |
-   |---|---|---|
-   | `HF_MODEL_REPO` | variable | `davidek-dev/ett-models` |
-   | `HF_MODEL_REVISION` | variable | commit hash from step 1 |
-   | `FRONTEND_ORIGIN` | variable | `https://ett.davidek.dev` (allowed CORS origin of the API) |
-   | `NETLIFY_AUTH_TOKEN` | secret | from step 3 |
-   | `NETLIFY_SITE_ID` | secret | from step 3 |
-   | `VITE_STADIA_API_KEY` | secret, optional | better: register the domain in the Stadia dashboard |
-   | `HF_TOKEN` | secret, optional | only for a private model repo |
+   | Name | Example |
+   |---|---|
+   | `FRONTEND_ORIGIN` | `https://ett-predictor.netlify.app` (allowed CORS origin of the API) |
+   | `FRONTEND_PREVIEW_ORIGIN_REGEX` | `^https://[a-z0-9-]+--ett-predictor\.netlify\.app$` (deploy previews) |
+   | `HF_MODEL_REPO`, `HF_MODEL_REVISION` | optional, see step 1; otherwise `storage/artefacts` is used |
 
-5. Run "Deploy API" and then "Deploy web app" once by hand (Actions tab).
-6. **Custom domain:** add it in the Netlify site settings and point the DNS record there.
+   Optional secret `HF_TOKEN`, only for a private model repo.
+4. **Netlify:** "Add new project" > "Import an existing project" > GitHub > this repository, base
+   directory `frontend`. Everything else comes from `netlify.toml`; set `VITE_API_URL` there to
+   your Cloud Run URL. For the map, register the site's domain in the Stadia Maps dashboard.
+5. Run "Deploy API" once by hand (Actions tab) or merge a backend change.
+6. **Custom domain:** add it in the Netlify site settings and update `FRONTEND_ORIGIN`.
 
 ## Tests and CI
 

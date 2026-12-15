@@ -26,6 +26,8 @@ MAX_UPLOAD_BYTES = int(os.getenv("ETT_MAX_UPLOAD_BYTES", str(1_000_000)))
 CORS_ORIGINS = [
     o.strip() for o in os.getenv("ETT_CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",") if o.strip()
 ]
+# Optional regex for additional origins, e.g. Netlify deploy previews.
+CORS_ORIGIN_REGEX = os.getenv("ETT_CORS_ORIGIN_REGEX") or None
 
 bundles: dict[str, EnsembleBundle] = {}
 
@@ -58,6 +60,7 @@ app = FastAPI(title="AIS-ETT Predictor API", version=__version__, lifespan=lifes
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )

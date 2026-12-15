@@ -95,6 +95,7 @@ jobs:
             --port=8080
           env_vars: |-
             ETT_CORS_ORIGINS=${{ vars.FRONTEND_ORIGIN }}
+            ETT_CORS_ORIGIN_REGEX=${{ vars.FRONTEND_PREVIEW_ORIGIN_REGEX }}
             LOG_LEVEL=INFO
 
       - name: Smoke test

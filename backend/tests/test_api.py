@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 def client(trained, monkeypatch):
     monkeypatch.setenv("ETT_ARTEFACTS_DIR", str(trained["artefacts"]))
     monkeypatch.setenv("ETT_HF_REPO", "")
+    monkeypatch.setenv("ETT_CORS_ORIGINS", "https://ett-predictor.netlify.app")
+    monkeypatch.setenv("ETT_CORS_ORIGIN_REGEX", r"^https://[a-z0-9-]+--ett-predictor\.netlify\.app$")
     import api.main
 
     module = importlib.reload(api.main)
@@ -64,3 +66,17 @@ def test_predict_rejects_large_files(client, monkeypatch):
     monkeypatch.setattr(api.main, "MAX_UPLOAD_BYTES", 10)
     response = client.post("/api/predict", files={"file": ("x.csv", b"0" * 100, "text/csv")})
     assert response.status_code == 413
+
+
+@pytest.mark.parametrize(
+    ("origin", "allowed"),
+    [
+        ("https://ett-predictor.netlify.app", True),
+        ("https://deploy-preview-3--ett-predictor.netlify.app", True),
+        ("https://evil.example.com", False),
+        ("https://deploy-preview-3--other-site.netlify.app", False),
+    ],
+)
+def test_cors(client, origin, allowed):
+    response = client.options("/api/predict", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+    assert (response.headers.get("access-control-allow-origin") == origin) is allowed

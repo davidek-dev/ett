@@ -102,7 +102,8 @@ or run the gh commands:
   gh variable set GCP_WIF_PROVIDER --body "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github-repo"
   gh variable set GCP_DEPLOY_SA    --body "$DEPLOY_SA"
   gh variable set GCP_RUNTIME_SA   --body "$RUNTIME_SA"
-  gh variable set API_URL          --body "https://ett-api-$PROJECT_NUMBER.$REGION.run.app"
+
+API URL (set VITE_API_URL in frontend/netlify.toml to this): https://ett-api-$PROJECT_NUMBER.$REGION.run.app
 
 Test the kill switch without side effects (check the function logs afterwards):
 
