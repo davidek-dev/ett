@@ -20,6 +20,7 @@ import { usePredictionContext } from "@/hooks/usePredictionContext";
 import { useNavigate } from "react-router-dom";
 import { handleViewMap } from "@/lib/handleViewMap";
 import { toast } from "sonner";
+import { asset } from "@/lib/api";
 
 export default function Menu() {
   const { theme } = useTheme();
@@ -85,7 +86,7 @@ export default function Menu() {
                   </li>
                   <ListItem
                     className="hover:text-accent-foreground"
-                    href="/backlog_predict_ETT.pdf"
+                    href={asset("backlog_predict_ETT.pdf")}
                     title="Our Task Description"
                   >
                     This Project is part of the project based learning in the
@@ -93,7 +94,7 @@ export default function Menu() {
                     Technology Hamburg. Here you can find our detailed task
                     description and the project requirements.
                   </ListItem>
-                  <ListItem href="/docs" title="Installation & FAQ">
+                  <ListItem href={asset("docs")} title="Installation & FAQ">
                     How to install dependencies, deal with common issues, and
                     find answers to frequently asked questions.
                   </ListItem>

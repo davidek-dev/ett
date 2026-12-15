@@ -3,6 +3,7 @@ import { Download, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePredictionContext } from "@/hooks/usePredictionContext";
 import type { SampleEntry } from "@/types";
+import { asset } from "@/lib/api";
 
 /**
  * Demo mode: real AIS messages from trips the models never saw during training.
@@ -13,7 +14,7 @@ const DemoSamples = () => {
   const [samples, setSamples] = useState<SampleEntry[]>([]);
 
   useEffect(() => {
-    fetch("/samples/index.json")
+    fetch(asset("samples/index.json"))
       .then((r) => (r.ok ? r.json() : []))
       .then(setSamples)
       .catch(() => setSamples([]));
@@ -56,7 +57,7 @@ const DemoSamples = () => {
                 Run
               </Button>
               <Button size="sm" variant="ghost" asChild>
-                <a href={`/samples/${s.file}`} download={s.file} aria-label={`Download ${s.file}`}>
+                <a href={asset(`samples/${s.file}`)} download={s.file} aria-label={`Download ${s.file}`}>
                   <Download className="h-4 w-4" aria-hidden />
                 </a>
               </Button>

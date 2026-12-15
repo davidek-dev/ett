@@ -2,7 +2,7 @@ import { useState, createContext, type ReactNode } from "react";
 import Papa from "papaparse";
 import { toast } from "sonner";
 import type { PredictResponse, SampleEntry, ShipData } from "@/types";
-import { apiUrl, readError } from "@/lib/api";
+import { apiUrl, asset, readError } from "@/lib/api";
 
 interface IPredictionContext {
   fileName: string | null;
@@ -103,7 +103,7 @@ export const PredictionProvider = ({ children }: { children: ReactNode }) => {
 
   const runSample = async (entry: SampleEntry) => {
     try {
-      const response = await fetch(`/samples/${entry.file}`);
+      const response = await fetch(asset(`samples/${entry.file}`));
       if (!response.ok) throw new Error(`Could not load ${entry.file}`);
       const sampleFile = new File([await response.blob()], entry.file, {
         type: "text/csv",

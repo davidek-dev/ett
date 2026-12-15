@@ -1,0 +1,157 @@
+name: Deploy
+
+# Runs after every push to main (and on demand). Tests first, then the API goes to Cloud Run
+# and the web app to GitHub Pages. One-time setup: infra/gcp/setup.sh and the README section
+# "Deployment".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+  SERVICE: ett-api
+  IMAGE: ${{ vars.GCP_REGION || 'europe-west1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/ett/ett-api:${{ github.sha }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  api:
+    name: API to Cloud Run
+    needs: ci
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # keyless login to Google Cloud via Workload Identity Federation
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download model artefacts from the Hugging Face Hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install --quiet "huggingface_hub>=0.26"
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id="${{ vars.HF_MODEL_REPO }}",
+              revision="${{ vars.HF_MODEL_REVISION || 'main' }}",
+              local_dir="backend/artefacts",
+              allow_patterns=["*/manifest.json", "*/*.joblib", "*/*.ubj"],
+          )
+          PY
+          ls -R backend/artefacts | head -40
+          test -n "$(ls backend/artefacts/*/manifest.json)"
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      # The limits below are the first cost guard: at most one instance, request-based billing
+      # (CPU only while a request runs), short timeouts and scale to zero when idle.
+      # The second guard is the budget kill switch from infra/gcp/setup.sh.
+      - name: Deploy to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}
+          flags: >-
+            --service-account=${{ vars.GCP_RUNTIME_SA }}
+            --allow-unauthenticated
+            --min-instances=0
+            --max-instances=1
+            --concurrency=20
+            --cpu=1
+            --memory=1Gi
+            --timeout=30
+            --cpu-throttling
+            --port=8080
+          env_vars: |-
+            ETT_CORS_ORIGINS=${{ vars.FRONTEND_ORIGIN || format('https://{0}.github.io', github.repository_owner) }}
+            LOG_LEVEL=INFO
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            curl -fsS "${{ steps.deploy.outputs.url }}/api/health" && exit 0
+            sleep 5
+          done
+          exit 1
+
+  web:
+    name: Web app to GitHub Pages
+    needs: api
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+
+      - name: Download data reports (optional)
+        working-directory: .
+        continue-on-error: true
+        run: |
+          pip install --quiet "huggingface_hub>=0.26"
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id="${{ vars.HF_MODEL_REPO }}",
+              revision="${{ vars.HF_MODEL_REVISION || 'main' }}",
+              local_dir="frontend/public",
+              allow_patterns=["reports/*.html"],
+          )
+          PY
+
+      - name: Build
+        env:
+          VITE_API_URL: ${{ needs.api.outputs.url }}
+          VITE_STADIA_API_KEY: ${{ secrets.VITE_STADIA_API_KEY }}
+          # With a custom domain the app lives at "/", otherwise at /<repo>/
+          VITE_BASE: ${{ vars.FRONTEND_DOMAIN != '' && '/' || format('/{0}/', github.event.repository.name) }}
+        run: |
+          npm run build
+          cp dist/index.html dist/404.html   # client-side routing on GitHub Pages
+          if [ -n "${{ vars.FRONTEND_DOMAIN }}" ]; then echo "${{ vars.FRONTEND_DOMAIN }}" > dist/CNAME; fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -2,6 +2,9 @@
 // and in Docker (nginx proxies /api); set VITE_API_URL for a separately hosted backend.
 const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
+/** Path of a file in public/, respecting the base path the app is served under. */
+export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+
 export const apiUrl = (path: string) => `${API_BASE}${path}`;
 
 export async function readError(response: Response): Promise<string> {
