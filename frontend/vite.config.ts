@@ -18,6 +18,8 @@ export default defineConfig({
   
   server: {
     port: 5173,
+    // The Docs page imports the repository README from the parent directory.
+    fs: { allow: [".."] },
     proxy: {
       '/api': {
         target: 'http://localhost:8000', 

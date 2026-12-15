@@ -3,6 +3,8 @@ import FileUploadZone from "@/components/ett/FileUploadZone";
 import ActionButtons from "@/components/ett/ActionButtons";
 import PredictionResult from "@/components/ett/PredictionResult";
 import CsvTable from "@/components/ett/CsvTable";
+import DemoSamples from "@/components/ett/DemoSamples";
+import BackendStatus from "@/components/ett/BackendStatus";
 
 const ETT = () => {
   const {
@@ -20,11 +22,17 @@ const ETT = () => {
   return (
     <div className="flex w-full flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
       <div className="w-full max-w-4xl mx-auto space-y-8">
-        <h1 className="text-4xl font-bold text-center mb-8">
-          Estimated Time of Travel
-        </h1>
+        <div className="text-center space-y-3 mb-8">
+          <h1 className="text-4xl font-bold">Estimated Time of Travel</h1>
+          <p className="text-muted-foreground">
+            Upload an AIS message and an ensemble of five machine learning
+            models predicts the ship's total and remaining travel time.
+          </p>
+          <BackendStatus />
+        </div>
 
         {!fileName && <FileUploadZone onDrop={handleDrop} loading={loading} />}
+        {!fileName && <DemoSamples />}
 
         <ActionButtons
           fileName={fileName}

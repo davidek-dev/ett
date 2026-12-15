@@ -67,7 +67,9 @@ export default function Menu() {
                     <NavigationMenuLink asChild>
                       <a
                         className="from-muted/50 to-muted flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b p-6 no-underline outline-none focus:shadow-md"
-                        href="https://collaborating.tuhh.de/e16/courses/software-development/ss25/group02"
+                        href="https://github.com/davidek-dev/ett"
+                        target="_blank"
+                        rel="noreferrer"
                       >
                         <div className="mt-4 mb-2 text-xl text-accent font-medium">
                           Travel Time Predictor
@@ -75,8 +77,8 @@ export default function Menu() {
                         <p className="text-sm leading-tight text-background">
                           A machine learning based web application for
                           calculating estimated travel times based on historical
-                          AES data.
-                          <br /> → Repositry
+                          AIS data.
+                          <br /> → Source code on GitHub
                         </p>
                       </a>
                     </NavigationMenuLink>
