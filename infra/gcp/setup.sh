@@ -2,7 +2,7 @@
 # One-time Google Cloud setup for the ETT API (run in Cloud Shell or with an authenticated gcloud).
 #
 # Creates:
-#   - Artifact Registry repository with a cleanup policy (keeps the 2 newest images)
+#   - Artifact Registry repository with a cleanup policy (keeps only the newest image)
 #   - runtime service account for Cloud Run (no permissions)
 #   - deploy service account + Workload Identity Federation for GitHub Actions (no JSON keys)
 #   - budget with e-mail alerts at 50/90/100 % and a kill switch that unlinks billing above 100 %

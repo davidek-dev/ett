@@ -209,8 +209,8 @@ Google Cloud has no built-in hard spending limit, so there are two layers:
    from the project as soon as the cost exceeds the budget, which stops all services. Billing
    data arrives with a delay, so the final amount can be slightly above the budget.
 
-The Artifact Registry repository keeps only the two newest images, so image storage stays inside
-its free allowance.
+The Artifact Registry repositories keep only the newest image (about 260 MB), so image storage
+stays inside its free allowance of 0.5 GB.
 
 ### One-time setup
 
