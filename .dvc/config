@@ -1,7 +1,6 @@
 [core]
     analytics = false
-    remote = s3
-['remote "s3"']
-    endpointurl = https://s3.lennartbrandin.com
-    url = s3://ett/
-    #allow_anonymous_login = true
+# The original team remote is no longer used. The two raw datasets are still tracked by their
+# hashes in storage/datasets/*.dvc, so `dvc status` shows whether local copies are identical.
+# To version data again, add your own remote, e.g.:
+#   dvc remote add -d storage gdrive://<folder-id>

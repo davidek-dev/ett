@@ -1,15 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import readme from "../../../README.md?raw";
 
 const Docs = () => {
-  const [markdown, setMarkdown] = useState("");
-
-  useEffect(() => {
-    fetch("/README.md")
-      .then((response) => response.text())
-      .then((text) => setMarkdown(text));
-  }, []);
 
   return (
     <div className="mx-auto max-w-4xl px-6 pt-24 pb-12">
@@ -29,7 +22,7 @@ const Docs = () => {
           ),
         }}
       >
-        {markdown}
+        {readme}
       </ReactMarkdown>
     </div>
   );

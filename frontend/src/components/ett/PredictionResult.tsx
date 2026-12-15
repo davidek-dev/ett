@@ -14,7 +14,7 @@ interface PredictionResultProps {
 
 const PredictionResult = ({ prediction }: PredictionResultProps) => {
   const navigate = useNavigate();
-  const { csvData } = usePredictionContext();
+  const { csvData, sample } = usePredictionContext();
 
   if (prediction === null) return null;
 
@@ -60,6 +60,13 @@ const PredictionResult = ({ prediction }: PredictionResultProps) => {
           <p className="text-4xl font-mono mt-2">{formatTime(remaining)}</p>
         </div>
       </div>
+      {sample && (
+        <p className="mt-6 text-sm text-muted-foreground">
+          Actual total travel time of this trip:{" "}
+          <b className="text-foreground">{formatTime(sample.actual_travel_time)}</b>
+          {" "}(off by {formatTime(Math.abs(total - sample.actual_travel_time))})
+        </p>
+      )}
       <div className="mt-16 flex justify-center gap-4">
         <Button
           onClick={() =>

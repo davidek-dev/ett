@@ -1,5 +1,0 @@
-outs:
-- md5: e73a4264ad2e5e245973f4fdcaab7a1b
-  size: 844
-  hash: md5
-  path: bremerhaven_hamburg_knn_scaler.pkl

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "bremerhaven_hamburg_trip1308913_20pct.csv",
+    "route": "bremerhaven_hamburg",
+    "label": "Bremerhaven → Hamburg",
+    "ship": "Bf Fortaleza",
+    "progress": 0.2,
+    "actual_travel_time": 547.0
+  },
+  {
+    "file": "bremerhaven_hamburg_trip313004_50pct.csv",
+    "route": "bremerhaven_hamburg",
+    "label": "Bremerhaven → Hamburg",
+    "ship": "Iduna",
+    "progress": 0.5,
+    "actual_travel_time": 504.0
+  },
+  {
+    "file": "bremerhaven_hamburg_trip1929051_80pct.csv",
+    "route": "bremerhaven_hamburg",
+    "label": "Bremerhaven → Hamburg",
+    "ship": "Oocl Rauma",
+    "progress": 0.8,
+    "actual_travel_time": 590.0
+  },
+  {
+    "file": "felixstowe_rotterdam_trip837660_20pct.csv",
+    "route": "felixstowe_rotterdam",
+    "label": "Felixstowe → Rotterdam",
+    "ship": "Capucine",
+    "progress": 0.2,
+    "actual_travel_time": 499.0
+  },
+  {
+    "file": "felixstowe_rotterdam_trip40946_53pct.csv",
+    "route": "felixstowe_rotterdam",
+    "label": "Felixstowe → Rotterdam",
+    "ship": "",
+    "progress": 0.53,
+    "actual_travel_time": 424.0
+  },
+  {
+    "file": "felixstowe_rotterdam_trip999864_81pct.csv",
+    "route": "felixstowe_rotterdam",
+    "label": "Felixstowe → Rotterdam",
+    "ship": "",
+    "progress": 0.81,
+    "actual_travel_time": 570.0
+  }
+]

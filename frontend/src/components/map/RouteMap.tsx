@@ -24,7 +24,12 @@ interface RouteMapProps {
   prediction?: { total: number; remaining: number } | null;
 }
 
-const STADIA_API_KEY = import.meta.env.VITE_STADIA_API_KEY;
+// Stadia Maps works without a key on localhost and on domains registered in the Stadia dashboard
+// (recommended for production). A key is optional and only read from the environment, never from Git.
+const STADIA_API_KEY = import.meta.env.VITE_STADIA_API_KEY as string | undefined;
+const TILE_URL = `https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png${
+  STADIA_API_KEY ? `?api_key=${STADIA_API_KEY}` : ""
+}`;
 
 const shipIcon = L.icon({
   iconUrl: shipIconUrl,
@@ -110,7 +115,7 @@ const RouteMap: React.FC<RouteMapProps> = ({
         className="z-0 h-full w-full"
       >
         <TileLayer
-          url={`https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=${STADIA_API_KEY}`}
+          url={TILE_URL}
           attribution='&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a>, &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
         />
         {isSeaMapVisible && (
@@ -136,7 +141,7 @@ const RouteMap: React.FC<RouteMapProps> = ({
       className="h-full w-full z-0"
     >
       <TileLayer
-        url={`https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=${STADIA_API_KEY}`}
+        url={TILE_URL}
         attribution='&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a>, &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
       />
 

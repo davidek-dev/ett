@@ -1,0 +1,187 @@
+{
+  "route": "bremerhaven_hamburg",
+  "features": [
+    "distance_to_target",
+    "journey_progress",
+    "SOG",
+    "Entfernung_km",
+    "EndLatitude",
+    "EndLongitude",
+    "Startstunde",
+    "Draught"
+  ],
+  "weights": {
+    "linear": 0.0,
+    "knn": 0.3,
+    "svr": 0.2,
+    "random_forest": 0.1,
+    "xgboost": 0.4
+  },
+  "models": {
+    "linear": {
+      "file": "linear.joblib",
+      "size_bytes": 514
+    },
+    "knn": {
+      "file": "knn.joblib",
+      "size_bytes": 4587381
+    },
+    "svr": {
+      "file": "svr.joblib",
+      "size_bytes": 361947
+    },
+    "random_forest": {
+      "file": "random_forest.joblib",
+      "size_bytes": 12974718
+    },
+    "xgboost": {
+      "file": "xgboost.ubj",
+      "size_bytes": 10303995
+    }
+  },
+  "metrics": {
+    "test": {
+      "linear": {
+        "mae": 46.35,
+        "rmse": 58.77,
+        "r2": 0.2181
+      },
+      "knn": {
+        "mae": 32.36,
+        "rmse": 46.15,
+        "r2": 0.5179
+      },
+      "svr": {
+        "mae": 38.61,
+        "rmse": 48.34,
+        "r2": 0.4712
+      },
+      "random_forest": {
+        "mae": 29.07,
+        "rmse": 48.12,
+        "r2": 0.4759
+      },
+      "xgboost": {
+        "mae": 34.2,
+        "rmse": 45.81,
+        "r2": 0.525
+      },
+      "ensemble": {
+        "mae": 32.07,
+        "rmse": 43.0,
+        "r2": 0.5815
+      }
+    },
+    "validation": {
+      "linear": {
+        "mae": 36.69,
+        "rmse": 47.91,
+        "r2": 0.3424
+      },
+      "knn": {
+        "mae": 34.03,
+        "rmse": 45.87,
+        "r2": 0.3972
+      },
+      "svr": {
+        "mae": 33.51,
+        "rmse": 42.85,
+        "r2": 0.4741
+      },
+      "random_forest": {
+        "mae": 37.64,
+        "rmse": 57.19,
+        "r2": 0.063
+      },
+      "xgboost": {
+        "mae": 32.04,
+        "rmse": 42.87,
+        "r2": 0.4736
+      }
+    },
+    "error_by_progress": [
+      {
+        "from": 0.0,
+        "to": 0.2,
+        "mae": 32.1,
+        "samples": 32765
+      },
+      {
+        "from": 0.2,
+        "to": 0.4,
+        "mae": 31.26,
+        "samples": 6407
+      },
+      {
+        "from": 0.4,
+        "to": 0.6,
+        "mae": 28.51,
+        "samples": 4747
+      },
+      {
+        "from": 0.6,
+        "to": 0.8,
+        "mae": 30.06,
+        "samples": 5420
+      },
+      {
+        "from": 0.8,
+        "to": 1.0,
+        "mae": 36.22,
+        "samples": 7699
+      }
+    ]
+  },
+  "split": {
+    "strategy": "trip",
+    "train_rows": 255158,
+    "train_trips": 478,
+    "val_rows": 55165,
+    "val_trips": 102,
+    "test_rows": 57038,
+    "test_trips": 102
+  },
+  "training_seconds": {
+    "linear": 0.0,
+    "knn": 0.2,
+    "svr": 8.5,
+    "random_forest": 21.2,
+    "xgboost": 330.6
+  },
+  "config": {
+    "knn_neighbors": 100,
+    "svr_train_size": 20000,
+    "rf_estimators": 100,
+    "rf_max_leaf_nodes": 4096,
+    "rf_min_samples_leaf": 5,
+    "xgb_rounds": 2000,
+    "xgb_early_stopping": 50,
+    "use_optuna": true,
+    "optuna_trials": 50,
+    "seed": 42,
+    "xgb_params": {
+      "learning_rate": 0.05,
+      "max_depth": 5,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "gamma": 0.0,
+      "reg_lambda": 1.0
+    }
+  },
+  "xgboost_params": {
+    "learning_rate": 0.001818020678431311,
+    "max_depth": 7,
+    "subsample": 0.8601536946870588,
+    "colsample_bytree": 0.6121649637364807,
+    "gamma": 6.20434412904079e-06,
+    "reg_lambda": 0.00025064307910298257
+  },
+  "trained_at": "2026-12-15T12:53:04+00:00",
+  "versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3"
+  }
+}

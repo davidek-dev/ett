@@ -1,7 +1,4 @@
-"use client";
-
 import { PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, RadarChart } from "recharts";
-
 import {
   Card,
   CardContent,
@@ -11,61 +8,51 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { ChartConfig } from "@/components/ui/chart";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import type { ModelPrediction } from "@/types";
 
-const chartData = [
-  { model: "Linear", weight: 0.1 },
-  { model: "KNN", weight: 0.2 },
-  { model: "SVR", weight: 0.15 },
-  { model: "RandomForest", weight: 0.25 },
-  { model: "XGBoost", weight: 0.3 },
-];
+const SHORT_LABELS: Record<string, string> = {
+  linear: "Linear",
+  knn: "KNN",
+  svr: "SVR",
+  random_forest: "Random Forest",
+  xgboost: "XGBoost",
+};
 
 const chartConfig = {
-  weight: {
-    label: "Weight",
-  },
+  weight: { label: "Weight", color: "var(--primary)" },
 } satisfies ChartConfig;
 
-export function WeightsRadarChart() {
+export function WeightsRadarChart({ models }: { models: ModelPrediction[] }) {
+  const data = models.map((m) => ({ model: SHORT_LABELS[m.key] ?? m.label, weight: m.weight }));
+  const maxWeight = Math.max(0.4, ...data.map((d) => d.weight));
+
   return (
     <Card>
       <CardHeader className="items-center">
-        <CardTitle>Ensemble Model Weighting</CardTitle>
-        <CardDescription>
-          Contribution of each model to the final prediction.
-        </CardDescription>
+        <CardTitle>Ensemble weighting</CardTitle>
+        <CardDescription>Share of each model in the final prediction</CardDescription>
       </CardHeader>
       <CardContent className="pb-0">
-        <ChartContainer
-          config={chartConfig}
-          className="mx-auto aspect-square max-h-[250px]"
-        >
-          <RadarChart data={chartData}>
+        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[280px]">
+          <RadarChart data={data} outerRadius="68%" margin={{ left: 28, right: 28 }}>
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <PolarAngleAxis dataKey="model" />
-            <PolarRadiusAxis angle={90} domain={[0, 0.5]} />
+            <PolarAngleAxis dataKey="model" tick={{ fontSize: 11 }} />
+            <PolarRadiusAxis angle={90} domain={[0, maxWeight]} tick={false} axisLine={false} />
             <PolarGrid />
             <Radar
               dataKey="weight"
-              fill="hsl(var(--primary))"
-              fillOpacity={0.6}
-              dot={{
-                r: 4,
-                fillOpacity: 1,
-              }}
+              fill="var(--color-weight)"
+              stroke="var(--color-weight)"
+              strokeWidth={2}
+              fillOpacity={0.35}
+              dot={{ r: 4, fillOpacity: 1 }}
             />
           </RadarChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="text-muted-foreground">
-          Shows the weights of the ensemble models.
-        </div>
+      <CardFooter className="text-sm text-muted-foreground">
+        Weights were chosen by grid search on the validation trips.
       </CardFooter>
     </Card>
   );

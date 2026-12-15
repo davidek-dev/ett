@@ -1,10 +1,4 @@
 /bremerhaven_hamburg.csv
 /felixstowe_rotterdam.csv
-/cleaned_bremerhaven_hamburg.csv
-/cleaned_felixstowe_rotterdam.csv
-/fixed_bremerhaven_hamburg.csv
-/fixed_felixstowe_rotterdam.csv
-/fixed_cleaned_bremerhaven_hamburg.csv
-/fixed_cleaned_felixstowe_rotterdam.csv
-/fixed_fixed_bremerhaven_hamburg.csv
-/fixed_fixed_felixstowe_rotterdam.csv
+/fixed_*
+/cleaned_*

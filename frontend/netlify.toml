@@ -1,0 +1,13 @@
+# Netlify builds this site straight from GitHub (base directory: frontend).
+# Production deploys from main, every pull request gets its own preview URL.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  # Skip the build when neither the frontend nor the README (shown on the Docs page) changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../README.md"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Public URL of the inference API on Cloud Run (not a secret).
+  VITE_API_URL = "https://ett-api-500518163046.europe-west1.run.app"

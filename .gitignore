@@ -1,11 +1,24 @@
-.venv
-.out
-**/*cache*/
-.python-version
-*.joblib
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
 *.pkl
-*.env
-*.png
-*node_modules/*
-package-lock.json
 
+# Node
+node_modules/
+dist/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Model artefacts (published to the Hugging Face Hub, not to Git)
+backend/artefacts/*
+!backend/artefacts/.gitkeep
+
+# Misc
+.out/
+.DS_Store
+storage/reports/*.html

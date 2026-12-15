@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import path from "path" 
 
 export default defineConfig({
+  // "/" for a custom domain, "/ett/" for https://<user>.github.io/ett/
+  base: process.env.VITE_BASE ?? "/",
   plugins: 
   [
     react(),
@@ -18,6 +20,8 @@ export default defineConfig({
   
   server: {
     port: 5173,
+    // The Docs page imports the repository README from the parent directory.
+    fs: { allow: [".."] },
     proxy: {
       '/api': {
         target: 'http://localhost:8000', 

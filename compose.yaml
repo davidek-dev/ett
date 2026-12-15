@@ -1,42 +1,23 @@
+# Local setup: API on http://localhost:8000, web app on http://localhost:8080.
+# Train first (see README) so that storage/artefacts contains one folder per route.
 services:
-  backend-base:
-    image: ett-backend:latest
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    hostname: backend
+  backend:
+    build: ./backend
     environment:
-      - USE_OPTUNA=false
-      - DEV_MODE=false
-      - FRONTEND_STAGE=prod
-      - FORCE_RETRAIN=false
-      - FORCE_EVAL=false
-      - SVR_TRAIN_SIZE=0
+      - PORT=8000
+      - ETT_CORS_ORIGINS=http://localhost:8080,http://localhost:5173
+      # Alternatively pull the published artefacts instead of mounting local ones:
+      # - ETT_HF_REPO=davidek-dev/ett-models
     ports:
       - "8000:8000"
     volumes:
-      - ./storage/artefacts:/app/artefacts
-      - ./storage/reports:/app/reports 
-      - ./storage/datasets:/app/datasets
-
-  backend:
-    extends:
-      service: backend-base
-  
-  backend-debugpy:
-    extends:
-      service: backend-base
-    environment:
-      - DEBUG=true
-    ports:
-      - "5678:5678"
+      - ./storage/artefacts:/app/artefacts:ro
 
   frontend:
-    image: ett-frontend:latest
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
       - "8080:80"
-    volumes:
-      - ./storage/reports:/usr/share/nginx/html/reports
+    depends_on:
+      - backend
