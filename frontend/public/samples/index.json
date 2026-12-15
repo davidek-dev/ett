@@ -1,0 +1,18 @@
+[
+  {
+    "file": "bremerhaven_hamburg_tina_example.csv",
+    "route": "bremerhaven_hamburg",
+    "label": "Bremerhaven → Hamburg",
+    "ship": "Tina",
+    "progress": 0.87,
+    "actual_travel_time": 529.0
+  },
+  {
+    "file": "felixstowe_rotterdam_suecia-seaways_example.csv",
+    "route": "felixstowe_rotterdam",
+    "label": "Felixstowe → Rotterdam",
+    "ship": "Suecia Seaways",
+    "progress": 0.03,
+    "actual_travel_time": 511.0
+  }
+]
