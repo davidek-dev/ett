@@ -175,7 +175,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--rf-max-leaf-nodes", type=int, default=4096)
     parser.add_argument("--samples-out", type=Path, help="export demo CSVs from the test set here")
     parser.add_argument("--samples-per-route", type=int, default=3)
-    parser.add_argument("--reports", type=Path, help="also write ydata-profiling/Sweetviz reports here")
+    parser.add_argument("--reports", type=Path, help="also write the data reports here (see training.reports)")
     args = parser.parse_args(argv)
 
     config = TrainingConfig(
@@ -196,12 +196,9 @@ def main(argv: list[str] | None = None) -> None:
     print_summary(results)
 
     if args.reports:
-        from training.reporting import generate_all_reports
+        from training.reports import main as build_reports
 
-        args.reports.mkdir(parents=True, exist_ok=True)
-        for p in csvs:
-            raw, clean = prepare(p)
-            generate_all_reports(raw, clean, p.stem, args.reports)
+        build_reports(["--data", str(args.data), "--out", str(args.reports)])
 
 
 if __name__ == "__main__":

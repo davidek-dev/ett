@@ -128,7 +128,14 @@ The currently deployed models are also stored in `storage/artefacts/`, so you ca
 and start the API right away.
 
 Useful options: `--optuna` (tune XGBoost, slower), `--svr-train-size 0` (SVR on all rows, very
-slow), `--reports ../storage/reports` (ydata-profiling and Sweetviz data reports).
+slow).
+
+The "Data Reports" pages of the web app (ydata-profiling of the raw and the cleaned data, plus a
+Sweetviz comparison per route) are generated with:
+
+```bash
+uv run --group train python -m training.reports --out ../frontend/public/reports
+```
 
 To try the pipeline without the real data, generate synthetic AIS data:
 
@@ -210,7 +217,7 @@ its free allowance.
    ```bash
    cd backend
    HF_TOKEN=hf_... uv run python -m training.publish --repo <user>/ett-models \
-       --dir ../storage/artefacts --reports ../storage/reports
+       --dir ../storage/artefacts
    ```
    Note the printed commit hash.
 2. **Google Cloud:** create a project and a billing account, then run (e.g. in Cloud Shell):

@@ -54,7 +54,19 @@ export function AppSidebar({
   setIsSeaMapVisible,
 }: AppSidebarProps) {
   const routeInfo = shipData?.[0];
-  const routeName = routeInfo?.routeLabel;
+  // Uploaded files use the raw AIS columns (StartPort/EndPort, Latitude/Longitude).
+  const portName = (value: unknown) => {
+    const text = String(value ?? "").trim().toLowerCase();
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+  const routeName =
+    routeInfo?.routeLabel ||
+    (routeInfo?.StartPort && routeInfo?.EndPort
+      ? `${portName(routeInfo.StartPort)}–${portName(routeInfo.EndPort)}`
+      : undefined);
+  const lastRow = shipData && shipData.length > 0 ? shipData[shipData.length - 1] : undefined;
+  const lastLat = Number(lastRow?.Latitude ?? lastRow?.lat);
+  const lastLon = Number(lastRow?.Longitude ?? lastRow?.lon);
   const displayLabel = `Calculation Details for Route: ${routeName || "N/A"}`;
 
   let coveredDistance = 0;
@@ -69,10 +81,7 @@ export function AppSidebar({
       : null;
 
   if (routeGeoJson && shipData && shipData.length > 0) {
-    const lastShipPoint = [
-      Number(shipData[shipData.length - 1].lon),
-      Number(shipData[shipData.length - 1].lat),
-    ];
+    const lastShipPoint = [lastLon, lastLat];
     const routeLine = turf.lineString(routeGeoJson.geometry.coordinates);
     const nearest = turf.nearestPointOnLine(routeLine, lastShipPoint);
     const startPoint = routeGeoJson.geometry.coordinates[0];
@@ -116,8 +125,8 @@ export function AppSidebar({
   const currentShipPosition =
     shipData && shipData.length > 0
       ? {
-          Latitude: Number(shipData[shipData.length - 1].lat),
-          Longitude: Number(shipData[shipData.length - 1].lon),
+          Latitude: lastLat,
+          Longitude: lastLon,
         }
       : null;
 
@@ -325,7 +334,7 @@ export function AppSidebar({
           )}
         </div>
 
-        <SidebarFooter className="mt-auto -translate-y-[90px] border-t border-border p-4 space-y-4">
+        <SidebarFooter className="mt-auto mb-[90px] border-t border-border bg-sidebar p-4 space-y-4">
           <Link to="/" className="block w-full">
             <Button
               variant="outline"

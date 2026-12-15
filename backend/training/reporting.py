@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import warnings
 from pathlib import Path
 
@@ -11,12 +12,16 @@ from ett.log import log
 
 
 def create_profiling_report(df: pd.DataFrame, html_path: Path, title: str) -> None:
+    os.environ.setdefault("YDATA_PROFILING_NO_ANALYTICS", "True")
     from ydata_profiling import ProfileReport
 
     log.info("Writing profiling report %s", html_path)
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", category=DeprecationWarning)
-        ProfileReport(df, title=title, explorative=True).to_file(html_path)
+        # Pairwise scatter plots ("interactions") would make each file tens of MB; everything else stays.
+        ProfileReport(df, title=title, explorative=True, interactions={"continuous": False}, progress_bar=False).to_file(
+            html_path
+        )
 
 
 def create_sweetviz_report(original: pd.DataFrame, cleaned: pd.DataFrame, html_path: Path) -> None:
