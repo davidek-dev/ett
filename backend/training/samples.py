@@ -23,6 +23,14 @@ def _label(text: str) -> str:
     return str(text).strip().strip("'").replace(".", " ").title()
 
 
+def _ship_name(message: pd.DataFrame) -> str:
+    """Ship name for display; the raw data uses '?' or nothing for unknown names."""
+    if "Name" not in message or pd.isna(message["Name"].iloc[0]):
+        return ""
+    name = _label(message["Name"].iloc[0])
+    return "" if name in {"?", "Nan", ""} else name
+
+
 def export_samples(
     raw: pd.DataFrame, test: pd.DataFrame, route: str, out_dir: Path, per_route: int = 3, seed: int = 42
 ) -> list[dict]:
@@ -45,7 +53,7 @@ def export_samples(
                 "file": file,
                 "route": route,
                 "label": f"{start} → {end}",
-                "ship": _label(message["Name"].iloc[0]) if "Name" in message else "",
+                "ship": _ship_name(message),
                 "progress": round(progress, 2),
                 "actual_travel_time": round(float(rows.loc[best, "travel_time"]), 1),
             }

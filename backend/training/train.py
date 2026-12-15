@@ -47,7 +47,7 @@ def prepare(csv_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def error_by_progress(progress: np.ndarray, y_true: np.ndarray, y_pred: np.ndarray) -> list[dict]:
-    """Ensemble MAE per journey-progress bucket; shows how the error shrinks towards arrival."""
+    """Ensemble MAE of the total travel time per journey-progress bucket of the test messages."""
     rows = []
     bins = pd.cut(progress, PROGRESS_BINS, right=False)
     frame = pd.DataFrame({"bin": bins, "err": np.abs(y_true - y_pred)})

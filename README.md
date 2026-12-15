@@ -50,30 +50,45 @@ flowchart LR
 
 ### Why the split matters
 
-A ship sends an AIS message every few minutes, so one trip yields dozens of almost identical rows.
-The first version of this project split the data randomly by row. Rows of the same trip then
-ended up in both training and test data, and the models were partly tested on trips they had
-already seen. The test error looked far better than the real error on a new voyage. Splitting
-by trip removes this leakage. Both strategies can still be compared:
+A ship sends an AIS message every few minutes, so one trip yields hundreds of almost identical
+rows. The first version of this project split the data randomly by row. Rows of the same trip
+then ended up in both training and test data, and the models were tested on trips they had
+already seen. The numbers below come from the same pipeline, once with the old row split and
+once with the trip split (test MAE in minutes, default hyperparameters):
+
+| Route | Split | Random Forest | XGBoost | Ensemble | Ensemble R² |
+|---|---|---:|---:|---:|---:|
+| Bremerhaven - Hamburg | row (leaky) | 1.1 | 5.1 | 6.1 | 0.98 |
+| Bremerhaven - Hamburg | trip | 29.1 | 33.0 | 31.5 | 0.60 |
+| Felixstowe - Rotterdam | row (leaky) | 11.8 | 16.6 | 16.1 | 0.92 |
+| Felixstowe - Rotterdam | trip | 40.2 | 38.7 | 36.7 | 0.60 |
+
+With the row split the Random Forest is off by about one minute on a nine-hour voyage: it
+recognises the trip rather than predicting it. The trip split shows the error to expect for a
+new voyage. Both strategies can be reproduced:
 
 ```bash
-uv run --group train python -m training.train --split trip   # default, honest
+uv run --group train python -m training.train --split trip   # default
 uv run --group train python -m training.train --split row    # old behaviour, leaky
 ```
 
 ### Results
 
-Mean absolute error in minutes on held-out test trips (trip-level split):
+Deployed models (trip split, XGBoost tuned with 50 Optuna trials on the validation set). Mean
+absolute error in minutes on the held-out test trips:
 
-<!-- Fill in from storage/artefacts/summary_trip_split.json after training. -->
+| Route | Test trips | Linear | KNN | SVR | Random Forest | XGBoost | **Ensemble** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bremerhaven - Hamburg | 102 | 46.4 | 32.4 | 38.6 | 29.1 | 34.2 | **32.1** |
+| Felixstowe - Rotterdam | 239 | 62.8 | 38.2 | 49.1 | 40.2 | 37.6 | **36.4** |
 
-| Route | Linear | KNN | SVR | Random Forest | XGBoost | **Ensemble** |
-|---|---:|---:|---:|---:|---:|---:|
-| Bremerhaven - Hamburg | - | - | - | - | - | **-** |
-| Felixstowe - Rotterdam | - | - | - | - | - | **-** |
+The median voyage takes about nine hours on both routes, so the ensemble is off by roughly
+6-7 % of the travel time. The data covers 704 trips (480,236 AIS messages) between Bremerhaven
+and Hamburg and 1,599 trips (527,312 messages) between Felixstowe and Rotterdam.
 
-The web app shows these numbers per route on the "Ensemble metrics" page, together with the
-error by journey progress.
+All five models together take 28 MB (Bremerhaven - Hamburg) and 33 MB (Felixstowe - Rotterdam)
+on disk, down from 215 MB and 1.25 GB in the first version, which stored the training data
+inside every model object. The API needs about 550 MB of memory with both routes loaded.
 
 ## Project structure
 
@@ -97,7 +112,8 @@ Requirements: [uv](https://docs.astral.sh/uv/), Node.js 22, optionally Docker.
 ### 1. Data and training
 
 Put the raw route files into `storage/datasets/` (`bremerhaven_hamburg.csv`,
-`felixstowe_rotterdam.csv`). They are not part of the repository; their hashes are tracked in
+`felixstowe_rotterdam.csv`). They were provided for the TUHH course and are not redistributed in
+this repository; their hashes are tracked in
 `storage/datasets/*.dvc`, so `dvc status` tells you whether your copies match the original ones.
 
 ```bash
@@ -144,7 +160,7 @@ http://localhost:8080.
 Example:
 
 ```bash
-curl -F "file=@frontend/public/samples/bremerhaven_hamburg_tina_example.csv" \
+curl -F "file=@frontend/public/samples/bremerhaven_hamburg_trip313004_50pct.csv" \
      http://localhost:8000/api/predict
 ```
 
@@ -232,7 +248,7 @@ tuning, work on combining and weighting the ensemble, and the complete frontend.
 
 Since the course, David has continued the project on his own: separating training from serving,
 fixing the data leakage and a feature-scaling bug in the prediction path, shrinking the model
-artefacts from about 1.5 GB to a few dozen MB while keeping all five models, the demo mode,
+artefacts from 1.46 GB to 61 MB while keeping all five models, the demo mode,
 CI/CD and the serverless deployment with cost guards.
 
 ## License

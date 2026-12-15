@@ -1,0 +1,2 @@
+TripID,MMSI,StartLatitude,StartLongitude,StartTime,EndLatitude,EndLongitude,EndTime,StartPort,EndPort,ID,time,shiptype,Length,Breadth,Draught,Latitude,Longitude,SOG,COG,TH,Destination,Name,Callsign,AisSourcen
+313004,209350000,53.58,8.52,'2016-09-02 17:53',53.53,9.9,'2016-09-03 02:17',BREMERHAVEN,HAMBURG,497439956,'2016-09-03 00:08',71,125,22,6.4,53.79,9.37,16.1,160.0,159,DEHAM,IDUNA,C4UJ2,71.51.71a.H7001.81b

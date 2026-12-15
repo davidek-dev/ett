@@ -1,0 +1,2 @@
+TripID,MMSI,StartLatitude,StartLongitude,StartTime,EndLatitude,EndLongitude,EndTime,StartPort,EndPort,ID,time,shiptype,Length,Breadth,Draught,Latitude,Longitude,SOG,COG,TH,Destination,Name,Callsign,AisSourcen,d
+40946,220284000,51.93,1.46,'2016-02-17 10:18',51.9,4.36,'2016-02-17 17:22',FELIXSTOWE,ROTTERDAM,84411731,'2016-02-17 13:54',0,0,0,6.68,51.89,3.0,19.1,92.0,93,?,?,?,H7001,424
