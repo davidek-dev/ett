@@ -74,8 +74,11 @@ gcloud pubsub topics describe ett-budget >/dev/null 2>&1 || gcloud pubsub topics
 # Unlinking billing needs billing permissions on the billing account (see Google's guide).
 gcloud billing accounts add-iam-policy-binding "$BILLING_ACCOUNT" \
   --member="serviceAccount:$KILL_SA" --role=roles/billing.admin >/dev/null
-gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$KILL_SA" \
-  --role=roles/run.invoker --condition=None >/dev/null
+# ...and on the project itself: read its billing info (browser) and unlink it (billing.projectManager).
+for role in roles/run.invoker roles/browser roles/billing.projectManager; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$KILL_SA" \
+    --role="$role" --condition=None >/dev/null
+done
 gcloud functions deploy billing-kill-switch --gen2 --runtime=python312 --region="$REGION" \
   --source="$HERE/billing-kill-switch" --entry-point=stop_billing --trigger-topic=ett-budget \
   --service-account="$KILL_SA" --trigger-service-account="$KILL_SA" \
